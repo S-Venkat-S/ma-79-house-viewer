@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MA # 79 — 3D House Viewer</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: rgba(18, 24, 32, 0.88);
+      --panel-solid: #121820;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f0f4f8;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .pill:active {
+      transform: scale(0.96);
+    }
+
+    .pill.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .title-badge {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 48vw;
+      pointer-events: auto;
+    }
+
+    /* Layers Drawer */
+    .drawer {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 56px);
+      left: 12px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+      width: min(320px, calc(100vw - 24px));
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+      transform: translateX(calc(-100% - 24px));
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .drawer-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-xs {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-xs:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .col-item {
+      margin: 2px 0;
+    }
+
+    .col-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s;
+    }
+
+    .col-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .col-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .col-name {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .col-name.dimmed {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .col-count {
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .col-children {
+      margin-left: 16px;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Bottom Viewpoints Bar */
+    .cam-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: env(safe-area-inset-bottom, 0px);
+      padding: 10px 12px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      z-index: 20;
+      background: linear-gradient(to top, rgba(15, 20, 25, 0.82), rgba(15, 20, 25, 0));
+    }
+
+    .cam-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cam-chip {
+      flex-shrink: 0;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .cam-chip.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Loading Overlay */
+    #loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 50;
+      transition: opacity 0.3s ease;
+    }
+
+    #loader-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .progress-track {
+      width: min(260px, 72vw);
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+
+    .loader-text {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    #error-banner {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 60;
+      display: none;
+      max-width: 90vw;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="topbar">
+    <div class="topbar-group">
+      <button id="btn-layers" class="pill" type="button">☰ Layers</button>
+      <div id="model-title" class="title-badge">MA # 79 — 3D House</div>
+    </div>
+    <div class="topbar-group">
+      <button id="btn-fit" class="pill" type="button" title="Fit Entire House">⌂ Fit</button>
+      <button id="btn-reload" class="pill" type="button" title="Reload Latest Model">↻</button>
+    </div>
+  </div>
+
+  <aside id="layers-drawer" class="drawer" aria-label="Collections">
+    <div class="drawer-header">
+      <h2>Collections &amp; Options</h2>
+      <div class="drawer-actions">
+        <button id="btn-reset-layers" class="btn-xs" type="button">Defaults</button>
+        <button id="btn-show-all" class="btn-xs" type="button">All On</button>
+        <button id="btn-close-layers" class="btn-xs" type="button">✕</button>
+      </div>
+    </div>
+    <div id="collections-tree" class="drawer-body"></div>
+  </aside>
+
+  <div id="cam-bar" class="cam-bar" aria-label="Camera Viewpoints"></div>
+
+  <div id="loader-overlay">
+    <div style="font-weight:700;font-size:16px;">Loading MA # 79 3D Model…</div>
+    <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+    <div id="loader-text" class="loader-text">Fetching manifest…</div>
+  </div>
+
+  <div id="error-banner"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const container = document.getElementById('canvas-container');
+    const drawer = document.getElementById('layers-drawer');
+    const btnLayers = document.getElementById('btn-layers');
+    const btnCloseLayers = document.getElementById('btn-close-layers');
+    const btnResetLayers = document.getElementById('btn-reset-layers');
+    const btnShowAll = document.getElementById('btn-show-all');
+    const btnFit = document.getElementById('btn-fit');
+    const btnReload = document.getElementById('btn-reload');
+    const treeEl = document.getElementById('collections-tree');
+    const camBarEl = document.getElementById('cam-bar');
+    const loaderOverlay = document.getElementById('loader-overlay');
+    const progressFill = document.getElementById('progress-fill');
+    const loaderText = document.getElementById('loader-text');
+    const errorBanner = document.getElementById('error-banner');
+    const titleEl = document.getElementById('model-title');
+
+    // Scene, Camera, Renderer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdbeafe);
+    scene.fog = new THREE.Fog(0xdbeafe, 65, 190);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 400);
+    camera.position.set(22, 16, -26);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x8d8375, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
+    sunLight.position.set(25, 42, -22);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 130;
+    const d = 28;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.45);
+    fillLight.position.set(-22, 18, 20);
+    scene.add(fillLight);
+
+    // Controls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 0.6;
+    controls.maxDistance = 120;
+    controls.maxPolarAngle = Math.PI * 0.58;
+
+    // State
+    let modelRoot = null;
+    let manifestData = null;
+    const collectionState = new Map(); // path -> boolean (visible)
+    const defaultHiddenMap = new Map(); // path -> boolean (hidden)
+    const pathToObjects = new Map(); // path -> THREE.Object3D[]
+    const checkboxByPath = new Map(); // path -> HTMLInputElement
+    let modelBox = new THREE.Box3();
+    let camAnim = null;
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.style.display = 'block';
+    }
+
+    // Smooth camera transition
+    function flyTo(pos, target, fov = 45) {
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...target),
+        startFov: camera.fov,
+        endFov: fov,
+        t: 0,
+        duration: 0.48,
+      };
+    }
+
+    function fitEntireModel() {
+      if (modelBox.isEmpty()) return;
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      modelBox.getCenter(center);
+      modelBox.getSize(size);
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const dist = maxDim * 1.15;
+      flyTo([center.x + dist * 0.75, center.y + dist * 0.55, center.z - dist * 0.75], [center.x, center.y, center.z], 42);
+      document.querySelectorAll('.cam-chip').forEach((el) => el.classList.remove('active'));
+    }
+
+    // Apply visibility across all objects based on collectionState + parent ancestry
+    function isPathEffectiveVisible(path) {
+      const parts = path.split('/');
+      for (let i = 2; i <= parts.length; i++) {
+        const prefix = parts.slice(0, i).join('/');
+        if (collectionState.get(prefix) === false) return false;
+      }
+      return true;
+    }
+
+    function syncSceneVisibility() {
+      if (!modelRoot) return;
+      modelRoot.traverse((obj) => {
+        const paths = obj.userData && obj.userData._colPaths;
+        if (!paths || paths.length === 0) return;
+        obj.visible = paths.some((p) => isPathEffectiveVisible(p));
+      });
+    }
+
+    function setCollectionVisible(path, visible, cascadeChildren = true) {
+      collectionState.set(path, visible);
+      const cb = checkboxByPath.get(path);
+      if (cb) {
+        cb.checked = visible;
+        const nameEl = cb.parentElement.querySelector('.col-name');
+        if (nameEl) nameEl.classList.toggle('dimmed', !visible);
+      }
+
+      if (cascadeChildren) {
+        for (const key of collectionState.keys()) {
+          if (key.startsWith(path + '/')) {
+            collectionState.set(key, visible);
+            const childCb = checkboxByPath.get(key);
+            if (childCb) {
+              childCb.checked = visible;
+              const nameEl = childCb.parentElement.querySelector('.col-name');
+              if (nameEl) nameEl.classList.toggle('dimmed', !visible);
+            }
+          }
+        }
+      }
+      syncSceneVisibility();
+    }
+
+    function renderCollectionTree(nodes, parentEl) {
+      for (const node of nodes) {
+        // Skip empty default "Collection" or camera-only collection if it has no visible meshes
+        if (node.name === '15_Camera_Viewpoints') continue;
+
+        const visible = !node.hidden;
+        collectionState.set(node.path, visible);
+        defaultHiddenMap.set(node.path, Boolean(node.hidden));
+
+        const item = document.createElement('div');
+        item.className = 'col-item';
+
+        const row = document.createElement('label');
+        row.className = 'col-row';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = visible;
+        checkboxByPath.set(node.path, cb);
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'col-name' + (visible ? '' : ' dimmed');
+        nameSpan.textContent = node.name.replace(/_/g, ' ');
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'col-count';
+        countSpan.textContent = node.object_count > 0 ? node.object_count : '';
+
+        cb.addEventListener('change', () => {
+          setCollectionVisible(node.path, cb.checked, node.children && node.children.length > 0);
+        });
+
+        row.appendChild(cb);
+        row.appendChild(nameSpan);
+        row.appendChild(countSpan);
+        item.appendChild(row);
+
+        if (node.children && node.children.length > 0) {
+          const childWrap = document.createElement('div');
+          childWrap.className = 'col-children';
+          renderCollectionTree(node.children, childWrap);
+          item.appendChild(childWrap);
+        }
+
+        parentEl.appendChild(item);
+      }
+    }
+
+    function renderCameras(cameras) {
+      camBarEl.innerHTML = '';
+      const filtered = cameras.filter((c) => c.name.startsWith('Cam_'));
+      const list = filtered.length > 0 ? filtered : cameras;
+
+      for (const cam of list) {
+        const btn = document.createElement('button');
+        btn.className = 'cam-chip';
+        btn.type = 'button';
+        btn.textContent = cam.label;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cam-chip').forEach((el) => el.classList.remove('active'));
+          btn.classList.add('active');
+          flyTo(cam.position, cam.target, cam.fov || 45);
+        });
+        camBarEl.appendChild(btn);
+      }
+    }
+
+    async function loadViewer() {
+      errorBanner.style.display = 'none';
+      loaderOverlay.classList.remove('hidden');
+      progressFill.style.width = '5%';
+      loaderText.textContent = 'Fetching latest manifest…';
+
+      try {
+        const res = await fetch(`manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`Failed to load manifest.json (${res.status})`);
+        manifestData = await res.json();
+
+        titleEl.textContent = manifestData.title || 'MA # 79 — 3D House';
+        treeEl.innerHTML = '';
+        collectionState.clear();
+        defaultHiddenMap.clear();
+        checkboxByPath.clear();
+        renderCollectionTree(manifestData.collections || [], treeEl);
+        renderCameras(manifestData.cameras || []);
+
+        const glbUrl = `${manifestData.model}?v=${manifestData.version || Date.now()}`;
+        const gltfLoader = new GLTFLoader();
+
+        loaderText.textContent = 'Downloading 3D model…';
+        const gltf = await new Promise((resolve, reject) => {
+          gltfLoader.load(
+            glbUrl,
+            resolve,
+            (xhr) => {
+              if (xhr.total > 0) {
+                const pct = Math.min(98, Math.round((xhr.loaded / xhr.total) * 100));
+                progressFill.style.width = `${pct}%`;
+                const mb = (xhr.loaded / (1024 * 1024)).toFixed(1);
+                const totalMb = (xhr.total / (1024 * 1024)).toFixed(1);
+                loaderText.textContent = `Downloading ${mb} / ${totalMb} MB (${pct}%)`;
+              }
+            },
+            reject
+          );
+        });
+
+        if (modelRoot) {
+          scene.remove(modelRoot);
+        }
+        modelRoot = gltf.scene;
+        pathToObjects.clear();
+
+        modelRoot.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
+          if (obj.userData && typeof obj.userData.col_paths === 'string') {
+            try {
+              const parsed = JSON.parse(obj.userData.col_paths);
+              obj.userData._colPaths = Array.isArray(parsed) ? parsed : [];
+            } catch {
+              obj.userData._colPaths = [];
+            }
+          }
+        });
+
+        scene.add(modelRoot);
+        syncSceneVisibility();
+
+        modelBox.setFromObject(modelRoot);
+        const overview = (manifestData.cameras || []).find((c) => c.name.includes('Overview')) || (manifestData.cameras || [])[0];
+        if (overview) {
+          camera.position.set(...overview.position);
+          controls.target.set(...overview.target);
+          camera.fov = overview.fov || 42;
+          camera.updateProjectionMatrix();
+          controls.update();
+        } else {
+          fitEntireModel();
+        }
+
+        progressFill.style.width = '100%';
+        setTimeout(() => loaderOverlay.classList.add('hidden'), 180);
+      } catch (err) {
+        console.error(err);
+        showError(`Viewer error: ${err.message}`);
+        loaderOverlay.classList.add('hidden');
+      }
+    }
+
+    // UI Events
+    btnLayers.addEventListener('click', () => {
+      drawer.classList.toggle('open');
+      btnLayers.classList.toggle('active', drawer.classList.contains('open'));
+    });
+
+    btnCloseLayers.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      btnLayers.classList.remove('active');
+    });
+
+    btnResetLayers.addEventListener('click', () => {
+      for (const [path, hidden] of defaultHiddenMap.entries()) {
+        setCollectionVisible(path, !hidden, false);
+      }
+    });
+
+    btnShowAll.addEventListener('click', () => {
+      for (const path of collectionState.keys()) {
+        setCollectionVisible(path, true, false);
+      }
+    });
+
+    btnFit.addEventListener('click', fitEntireModel);
+    btnReload.addEventListener('click', loadViewer);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Render loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (camAnim) {
+        camAnim.t += dt / camAnim.duration;
+        const k = Math.min(1, camAnim.t);
+        const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        camera.fov = THREE.MathUtils.lerp(camAnim.startFov, camAnim.endFov, ease);
+        camera.updateProjectionMatrix();
+        if (k >= 1) camAnim = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+    loadViewer();
+  </script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+{
+  "model": "MA_79_house.glb",
+  "version": 1798531272,
+  "title": "MA # 79 \u2014 3D House Model",
+  "collections": [
+    {
+      "name": "Collection",
+      "path": "Scene Collection/Collection",
+      "hidden": false,
+      "object_count": 1,
+      "children": []
+    },
+    {
+      "name": "01_Site_and_Compound",
+      "path": "Scene Collection/01_Site_and_Compound",
+      "hidden": false,
+      "object_count": 40,
+      "children": []
+    },
+    {
+      "name": "02_Plinth_and_Structure",
+      "path": "Scene Collection/02_Plinth_and_Structure",
+      "hidden": false,
+      "object_count": 24,
+      "children": []
+    },
+    {
+      "name": "03_Ground_Floor",
+      "path": "Scene Collection/03_Ground_Floor",
+      "hidden": false,
+      "object_count": 75,
+      "children": []
+    },
+    {
+      "name": "04_First_Floor",
+      "path": "Scene Collection/04_First_Floor",
+      "hidden": false,
+      "object_count": 49,
+      "children": []
+    },
+    {
+      "name": "05_Materials_and_Lighting",
+      "path": "Scene Collection/05_Materials_and_Lighting",
+      "hidden": false,
+      "object_count": 1,
+      "children": []
+    },
+    {
+      "name": "06_Room_Labels",
+      "path": "Scene Collection/06_Room_Labels",
+      "hidden": false,
+      "object_count": 21,
+      "children": []
+    },
+    {
+      "name": "00_Structural_Fixed",
+      "path": "Scene Collection/00_Structural_Fixed",
+      "hidden": false,
+      "object_count": 40,
+      "children": []
+    },
+    {
+      "name": "08_Door_Window_Placeholders",
+      "path": "Scene Collection/08_Door_Window_Placeholders",
+      "hidden": false,
+      "object_count": 28,
+      "children": []
+    },
+    {
+      "name": "09_Elevation_Features_TBD",
+      "path": "Scene Collection/09_Elevation_Features_TBD",
+      "hidden": false,
+      "object_count": 0,
+      "children": [
+        {
+          "name": "Option_A_Louvers_and_Glass",
+          "path": "Scene Collection/09_Elevation_Features_TBD/Option_A_Louvers_and_Glass",
+          "hidden": true,
+          "object_count": 18,
+          "children": []
+        },
+        {
+          "name": "Option_B_Glass_and_Vent",
+          "path": "Scene Collection/09_Elevation_Features_TBD/Option_B_Glass_and_Vent",
+          "hidden": false,
+          "object_count": 9,
+          "children": []
+        },
+        {
+          "name": "Option_C_Jaali_and_Glass",
+          "path": "Scene Collection/09_Elevation_Features_TBD/Option_C_Jaali_and_Glass",
+          "hidden": true,
+          "object_count": 21,
+          "children": []
+        },
+        {
+          "name": "Option_D_OneWay_Art_Glass",
+          "path": "Scene Collection/09_Elevation_Features_TBD/Option_D_OneWay_Art_Glass",
+          "hidden": true,
+          "object_count": 15,
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "10_Interior_Furniture",
+      "path": "Scene Collection/10_Interior_Furniture",
+      "hidden": false,
+      "object_count": 0,
+      "children": [
+        {
+          "name": "10a_Kitchen_and_Dining",
+          "path": "Scene Collection/10_Interior_Furniture/10a_Kitchen_and_Dining",
+          "hidden": false,
+          "object_count": 22,
+          "children": []
+        },
+        {
+          "name": "10b_Living_Room",
+          "path": "Scene Collection/10_Interior_Furniture/10b_Living_Room",
+          "hidden": false,
+          "object_count": 21,
+          "children": []
+        },
+        {
+          "name": "10c_Bedrooms_and_Wardrobes",
+          "path": "Scene Collection/10_Interior_Furniture/10c_Bedrooms_and_Wardrobes",
+          "hidden": false,
+          "object_count": 15,
+          "children": []
+        },
+        {
+          "name": "10d_Toilets_and_Utility",
+          "path": "Scene Collection/10_Interior_Furniture/10d_Toilets_and_Utility",
+          "hidden": false,
+          "object_count": 17,
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "11_Ceiling_Lights_Fans",
+      "path": "Scene Collection/11_Ceiling_Lights_Fans",
+      "hidden": false,
+      "object_count": 54,
+      "children": []
+    },
+    {
+      "name": "12_MEP_Points",
+      "path": "Scene Collection/12_MEP_Points",
+      "hidden": false,
+      "object_count": 135,
+      "children": []
+    },
+    {
+      "name": "13_Vehicles_Porch",
+      "path": "Scene Collection/13_Vehicles_Porch",
+      "hidden": false,
+      "object_count": 3,
+      "children": []
+    },
+    {
+      "name": "14_Elevation_Ideas",
+      "path": "Scene Collection/14_Elevation_Ideas",
+      "hidden": false,
+      "object_count": 17,
+      "children": [
+        {
+          "name": "Solar_Opt1_FF_Roof",
+          "path": "Scene Collection/14_Elevation_Ideas/Solar_Opt1_FF_Roof",
+          "hidden": true,
+          "object_count": 18,
+          "children": []
+        },
+        {
+          "name": "Solar_Opt2_Terrace_Pergola",
+          "path": "Scene Collection/14_Elevation_Ideas/Solar_Opt2_Terrace_Pergola",
+          "hidden": false,
+          "object_count": 45,
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "15_Camera_Viewpoints",
+      "path": "Scene Collection/15_Camera_Viewpoints",
+      "hidden": false,
+      "object_count": 12,
+      "children": []
+    }
+  ],
+  "cameras": [
+    {
+      "name": "Cam_01_Ext_Front_Road",
+      "label": "01 Ext Front Road",
+      "position": [
+        16.0,
+        2.2,
+        -25.0
+      ],
+      "target": [
+        9.1263,
+        3.3577,
+        -15.2321
+      ],
+      "fov": 46.4,
+      "lens_mm": 28.0
+    },
+    {
+      "name": "Cam_02_Ext_Porch_Verandah",
+      "label": "02 Ext Porch Verandah",
+      "position": [
+        8.2,
+        1.85,
+        -16.5
+      ],
+      "target": [
+        3.8111,
+        3.9347,
+        -5.5277
+      ],
+      "fov": 53.13,
+      "lens_mm": 24.0
+    },
+    {
+      "name": "Cam_03_GF_Living_Hall",
+      "label": "03 GF Living Hall",
+      "position": [
+        5.6,
+        3.174,
+        -6.5
+      ],
+      "target": [
+        13.962,
+        2.7094,
+        -15.0943
+      ],
+      "fov": 57.22,
+      "lens_mm": 22.0
+    },
+    {
+      "name": "Cam_04_GF_Kitchen_Dining",
+      "label": "04 GF Kitchen Dining",
+      "position": [
+        6.5,
+        3.174,
+        -7.2
+      ],
+      "target": [
+        14.2187,
+        2.3164,
+        1.948
+      ],
+      "fov": 57.22,
+      "lens_mm": 22.0
+    },
+    {
+      "name": "Cam_05_GF_Staircase",
+      "label": "05 GF Staircase",
+      "position": [
+        5.6,
+        3.174,
+        -8.8
+      ],
+      "target": [
+        -6.2673,
+        4.9192,
+        -9.149
+      ],
+      "fov": 57.22,
+      "lens_mm": 22.0
+    },
+    {
+      "name": "Cam_06_GF_MBedroom",
+      "label": "06 GF MBedroom",
+      "position": [
+        4.7,
+        3.174,
+        -7.2
+      ],
+      "target": [
+        -2.3734,
+        2.2094,
+        2.4455
+      ],
+      "fov": 57.22,
+      "lens_mm": 22.0
+    },
+    {
+      "name": "Cam_07_GF_Studio",
+      "label": "07 GF Studio",
+      "position": [
+        4.5,
+        3.174,
+        -12.2
+      ],
+      "target": [
+        -3.9423,
+        1.968,
+        -20.6423
+      ],
+      "fov": 57.22,
+      "lens_mm": 22.0
+    },
+    {
+      "name": "Cam_08_FF_MBedroom",
+      "label": "08 FF MBedroom",
+      "position": [
+        4.7,
+        6.8316,
+        -7.2
+      ],
+      "target": [
+        -2.3734,
+        5.867,
+        2.4455
+      ],
+      "fov": 57.22,
+      "lens_mm": 22.0
+    },
+    {
+      "name": "Cam_09_FF_Terrace_Cinema",
+      "label": "09 FF Terrace Cinema",
+      "position": [
+        8.5,
+        6.8316,
+        -10.2
+      ],
+      "target": [
+        9.496,
+        6.4332,
+        1.752
+      ],
+      "fov": 53.13,
+      "lens_mm": 24.0
+    },
+    {
+      "name": "Cam_10_FF_Front_Terrace",
+      "label": "10 FF Front Terrace",
+      "position": [
+        4.6,
+        6.8316,
+        -14.8
+      ],
+      "target": [
+        -0.6331,
+        8.2588,
+        -4.0959
+      ],
+      "fov": 53.13,
+      "lens_mm": 24.0
+    },
+    {
+      "name": "Cam_11_Ext_SW_BackYard",
+      "label": "11 Ext SW BackYard",
+      "position": [
+        -4.0,
+        2.2,
+        3.5
+      ],
+      "target": [
+        3.8412,
+        4.0819,
+        -5.3867
+      ],
+      "fov": 46.4,
+      "lens_mm": 28.0
+    },
+    {
+      "name": "Cam_12_Overview_3D_NE",
+      "label": "12 Overview 3D NE",
+      "position": [
+        25.5,
+        17.5,
+        -31.0
+      ],
+      "target": [
+        18.1112,
+        12.5231,
+        -22.9604
+      ],
+      "fov": 37.85,
+      "lens_mm": 35.0
+    },
+    {
+      "name": "Camera",
+      "label": "Camera",
+      "position": [
+        25.5,
+        17.5,
+        -31.0
+      ],
+      "target": [
+        18.1112,
+        12.5231,
+        -22.9604
+      ],
+      "fov": 26.99,
+      "lens_mm": 50.0
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Ignore heavy Blender source/backup files and local renders
+*.blend
+*.blend1
+*.blend2
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.log
+*.tmp
+__pycache__/
