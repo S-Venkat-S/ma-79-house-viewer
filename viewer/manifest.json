@@ -1,6 +1,6 @@
 {
   "model": "MA_79_house.glb",
-  "version": 1798531272,
+  "version": 1798532245,
   "title": "MA # 79 \u2014 3D House Model",
   "collections": [
     {
@@ -381,22 +381,6 @@
       ],
       "fov": 37.85,
       "lens_mm": 35.0
-    },
-    {
-      "name": "Camera",
-      "label": "Camera",
-      "position": [
-        25.5,
-        17.5,
-        -31.0
-      ],
-      "target": [
-        18.1112,
-        12.5231,
-        -22.9604
-      ],
-      "fov": 26.99,
-      "lens_mm": 50.0
     }
   ]
 }
