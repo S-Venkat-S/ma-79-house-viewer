@@ -345,6 +345,7 @@
       <div id="model-title" class="title-badge">MA # 79 — 3D House</div>
     </div>
     <div class="topbar-group">
+      <button id="btn-mode" class="pill" type="button" title="Switch between Look Around (camera) and Orbit">🌐 Orbit</button>
       <button id="btn-fit" class="pill" type="button" title="Fit Entire House">⌂ Fit</button>
       <button id="btn-reload" class="pill" type="button" title="Reload Latest Model">↻</button>
     </div>
@@ -384,6 +385,7 @@
     const btnCloseLayers = document.getElementById('btn-close-layers');
     const btnResetLayers = document.getElementById('btn-reset-layers');
     const btnShowAll = document.getElementById('btn-show-all');
+    const btnMode = document.getElementById('btn-mode');
     const btnFit = document.getElementById('btn-fit');
     const btnReload = document.getElementById('btn-reload');
     const treeEl = document.getElementById('collections-tree');
@@ -454,6 +456,38 @@
     const checkboxByPath = new Map(); // path -> HTMLInputElement
     let modelBox = new THREE.Box3();
     let camAnim = null;
+    let lookMode = false;
+
+    function setNavigationMode(isLook, repositionTarget = true) {
+      lookMode = isLook;
+      if (isLook) {
+        controls.minDistance = 0.01;
+        controls.maxDistance = 120;
+        controls.maxPolarAngle = Math.PI * 0.88;
+        controls.rotateSpeed = -0.45;
+        btnMode.textContent = '👁 Look';
+        btnMode.classList.add('active');
+        if (repositionTarget) {
+          const forward = new THREE.Vector3();
+          camera.getWorldDirection(forward);
+          controls.target.copy(camera.position).addScaledVector(forward, 0.03);
+          controls.update();
+        }
+      } else {
+        controls.minDistance = 0.6;
+        controls.maxDistance = 120;
+        controls.maxPolarAngle = Math.PI * 0.58;
+        controls.rotateSpeed = 0.85;
+        btnMode.textContent = '🌐 Orbit';
+        btnMode.classList.remove('active');
+        if (repositionTarget) {
+          const forward = new THREE.Vector3();
+          camera.getWorldDirection(forward);
+          controls.target.copy(camera.position).addScaledVector(forward, 8.0);
+          controls.update();
+        }
+      }
+    }
 
     function showError(msg) {
       errorBanner.textContent = msg;
@@ -476,6 +510,7 @@
 
     function fitEntireModel() {
       if (modelBox.isEmpty()) return;
+      setNavigationMode(false, false);
       const center = new THREE.Vector3();
       const size = new THREE.Vector3();
       modelBox.getCenter(center);
@@ -591,7 +626,17 @@
         btn.addEventListener('click', () => {
           document.querySelectorAll('.cam-chip').forEach((el) => el.classList.remove('active'));
           btn.classList.add('active');
-          flyTo(cam.position, cam.target, cam.fov || 45);
+          const isOverview = cam.name.includes('Overview');
+          if (isOverview) {
+            setNavigationMode(false, false);
+            flyTo(cam.position, cam.target, cam.fov || 45);
+          } else {
+            setNavigationMode(true, false);
+            const pos = new THREE.Vector3(...cam.position);
+            const dir = new THREE.Vector3(...cam.target).sub(pos).normalize();
+            const lookTarget = pos.clone().addScaledVector(dir, 0.03);
+            flyTo(cam.position, [lookTarget.x, lookTarget.y, lookTarget.z], cam.fov || 50);
+          }
         });
         camBarEl.appendChild(btn);
       }
@@ -703,6 +748,10 @@
       for (const path of collectionState.keys()) {
         setCollectionVisible(path, true, false);
       }
+    });
+
+    btnMode.addEventListener('click', () => {
+      setNavigationMode(!lookMode, true);
     });
 
     btnFit.addEventListener('click', fitEntireModel);
