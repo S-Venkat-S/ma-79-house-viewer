@@ -325,6 +325,45 @@
       display: none;
       max-width: 90vw;
     }
+
+    #version-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 58px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #version-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+    }
   </style>
 
   <script type="importmap">
@@ -371,6 +410,10 @@
     <div id="loader-text" class="loader-text">Fetching manifest…</div>
   </div>
 
+  <div id="version-toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="version-toast-text"></span>
+  </div>
   <div id="error-banner"></div>
 
   <script type="module">
@@ -394,6 +437,8 @@
     const progressFill = document.getElementById('progress-fill');
     const loaderText = document.getElementById('loader-text');
     const errorBanner = document.getElementById('error-banner');
+    const versionToast = document.getElementById('version-toast');
+    const versionToastText = document.getElementById('version-toast-text');
     const titleEl = document.getElementById('model-title');
 
     // Scene, Camera, Renderer
@@ -457,30 +502,49 @@
     let modelBox = new THREE.Box3();
     let camAnim = null;
     let lookMode = false;
+    let lookYaw = 0;
+    let lookPitch = 0;
+    let toastTimer = null;
 
-    function setNavigationMode(isLook, repositionTarget = true) {
+    camera.rotation.order = 'YXZ';
+
+    function showVersionToast(versionSec) {
+      if (!versionSec) return;
+      const dt = new Date(versionSec * 1000);
+      const formatted = dt.toLocaleString([], {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+      versionToastText.textContent = `Latest model: ${formatted}`;
+      versionToast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => versionToast.classList.remove('show'), 5500);
+    }
+
+    versionToast.addEventListener('click', () => {
+      versionToast.classList.remove('show');
+    });
+
+    function syncLookAnglesFromCamera() {
+      const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+      lookYaw = euler.y;
+      lookPitch = THREE.MathUtils.clamp(euler.x, -Math.PI * 0.47, Math.PI * 0.47);
+    }
+
+    function setNavigationMode(isLook, syncFromCurrent = true) {
       lookMode = isLook;
       if (isLook) {
-        controls.minDistance = 0.01;
-        controls.maxDistance = 120;
-        controls.maxPolarAngle = Math.PI * 0.88;
-        controls.rotateSpeed = -0.45;
+        controls.enabled = false;
         btnMode.textContent = '👁 Look';
         btnMode.classList.add('active');
-        if (repositionTarget) {
-          const forward = new THREE.Vector3();
-          camera.getWorldDirection(forward);
-          controls.target.copy(camera.position).addScaledVector(forward, 0.03);
-          controls.update();
+        if (syncFromCurrent) {
+          syncLookAnglesFromCamera();
         }
       } else {
-        controls.minDistance = 0.6;
-        controls.maxDistance = 120;
-        controls.maxPolarAngle = Math.PI * 0.58;
-        controls.rotateSpeed = 0.85;
+        controls.enabled = true;
         btnMode.textContent = '🌐 Orbit';
         btnMode.classList.remove('active');
-        if (repositionTarget) {
+        if (syncFromCurrent) {
           const forward = new THREE.Vector3();
           camera.getWorldDirection(forward);
           controls.target.copy(camera.position).addScaledVector(forward, 8.0);
@@ -489,23 +553,80 @@
       }
     }
 
-    function showError(msg) {
-      errorBanner.textContent = msg;
-      errorBanner.style.display = 'block';
-    }
+    // Smooth camera transition (supports both Orbit and Look-Around modes)
+    function flyTo(pos, target, fov = 45, isLook = false) {
+      const endPos = new THREE.Vector3(...pos);
+      const endTarget = new THREE.Vector3(...target);
+      const dummy = new THREE.PerspectiveCamera();
+      dummy.position.copy(endPos);
+      dummy.lookAt(endTarget);
 
-    // Smooth camera transition
-    function flyTo(pos, target, fov = 45) {
       camAnim = {
+        isLook,
         startPos: camera.position.clone(),
-        endPos: new THREE.Vector3(...pos),
+        endPos,
         startTarget: controls.target.clone(),
-        endTarget: new THREE.Vector3(...target),
+        endTarget,
+        startQuat: camera.quaternion.clone(),
+        endQuat: dummy.quaternion.clone(),
         startFov: camera.fov,
         endFov: fov,
         t: 0,
-        duration: 0.48,
+        duration: 0.45,
       };
+    }
+
+    // Direct 1-finger / mouse look-around + pinch/wheel FOV zoom when in Look mode
+    const activePointers = new Map();
+    let lastPinchDist = null;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (!lookMode) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      lastPinchDist = null;
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!lookMode || !activePointers.has(e.pointerId)) return;
+      const prev = activePointers.get(e.pointerId);
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        camAnim = null;
+        const sens = 0.0042;
+        lookYaw += dx * sens;
+        lookPitch = THREE.MathUtils.clamp(lookPitch + dy * sens, -Math.PI * 0.47, Math.PI * 0.47);
+        camera.rotation.set(lookPitch, lookYaw, 0, 'YXZ');
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (lastPinchDist !== null) {
+          camera.fov = THREE.MathUtils.clamp(camera.fov - (dist - lastPinchDist) * 0.08, 18, 78);
+          camera.updateProjectionMatrix();
+        }
+        lastPinchDist = dist;
+      }
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) lastPinchDist = null;
+    }
+    renderer.domElement.addEventListener('pointerup', endPointer);
+    renderer.domElement.addEventListener('pointercancel', endPointer);
+
+    renderer.domElement.addEventListener('wheel', (e) => {
+      if (!lookMode) return;
+      e.preventDefault();
+      camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * 0.03, 18, 78);
+      camera.updateProjectionMatrix();
+    }, { passive: false });
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.style.display = 'block';
     }
 
     function fitEntireModel() {
@@ -517,7 +638,7 @@
       modelBox.getSize(size);
       const maxDim = Math.max(size.x, size.y, size.z);
       const dist = maxDim * 1.15;
-      flyTo([center.x + dist * 0.75, center.y + dist * 0.55, center.z - dist * 0.75], [center.x, center.y, center.z], 42);
+      flyTo([center.x + dist * 0.75, center.y + dist * 0.55, center.z - dist * 0.75], [center.x, center.y, center.z], 42, false);
       document.querySelectorAll('.cam-chip').forEach((el) => el.classList.remove('active'));
     }
 
@@ -629,13 +750,10 @@
           const isOverview = cam.name.includes('Overview');
           if (isOverview) {
             setNavigationMode(false, false);
-            flyTo(cam.position, cam.target, cam.fov || 45);
+            flyTo(cam.position, cam.target, cam.fov || 45, false);
           } else {
             setNavigationMode(true, false);
-            const pos = new THREE.Vector3(...cam.position);
-            const dir = new THREE.Vector3(...cam.target).sub(pos).normalize();
-            const lookTarget = pos.clone().addScaledVector(dir, 0.03);
-            flyTo(cam.position, [lookTarget.x, lookTarget.y, lookTarget.z], cam.fov || 50);
+            flyTo(cam.position, cam.target, cam.fov || 50, true);
           }
         });
         camBarEl.appendChild(btn);
@@ -720,6 +838,7 @@
 
         progressFill.style.width = '100%';
         setTimeout(() => loaderOverlay.classList.add('hidden'), 180);
+        showVersionToast(manifestData.version);
       } catch (err) {
         console.error(err);
         showError(`Viewer error: ${err.message}`);
@@ -774,13 +893,23 @@
         const k = Math.min(1, camAnim.t);
         const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
-        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
         camera.fov = THREE.MathUtils.lerp(camAnim.startFov, camAnim.endFov, ease);
         camera.updateProjectionMatrix();
-        if (k >= 1) camAnim = null;
-      }
 
-      controls.update();
+        if (camAnim.isLook) {
+          camera.quaternion.slerpQuaternions(camAnim.startQuat, camAnim.endQuat, ease);
+          if (k >= 1) {
+            syncLookAnglesFromCamera();
+            camAnim = null;
+          }
+        } else {
+          controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+          controls.update();
+          if (k >= 1) camAnim = null;
+        }
+      } else if (!lookMode) {
+        controls.update();
+      }
       renderer.render(scene, camera);
     }
 
