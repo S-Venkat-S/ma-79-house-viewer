@@ -272,6 +272,44 @@
       color: #fff;
     }
 
+    /* Street View Walk Pad (shown in Look mode) */
+    .walk-pad {
+      position: fixed;
+      right: 12px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 25;
+    }
+
+    .walk-pad.show {
+      display: flex;
+    }
+
+    .walk-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .walk-btn:active {
+      transform: scale(0.92);
+      border-color: var(--accent);
+    }
+
     /* Loading Overlay */
     #loader-overlay {
       position: fixed;
@@ -402,6 +440,11 @@
     <div id="collections-tree" class="drawer-body"></div>
   </aside>
 
+  <div id="walk-pad" class="walk-pad" aria-label="Walk Controls">
+    <button id="btn-walk-fwd" class="walk-btn" type="button" title="Step Forward (W / Up)">▲</button>
+    <button id="btn-walk-back" class="walk-btn" type="button" title="Step Backward (S / Down)">▼</button>
+  </div>
+
   <div id="cam-bar" class="cam-bar" aria-label="Camera Viewpoints"></div>
 
   <div id="loader-overlay">
@@ -433,6 +476,9 @@
     const btnReload = document.getElementById('btn-reload');
     const treeEl = document.getElementById('collections-tree');
     const camBarEl = document.getElementById('cam-bar');
+    const walkPad = document.getElementById('walk-pad');
+    const btnWalkFwd = document.getElementById('btn-walk-fwd');
+    const btnWalkBack = document.getElementById('btn-walk-back');
     const loaderOverlay = document.getElementById('loader-overlay');
     const progressFill = document.getElementById('progress-fill');
     const loaderText = document.getElementById('loader-text');
@@ -531,8 +577,15 @@
       lookPitch = THREE.MathUtils.clamp(euler.x, -Math.PI * 0.47, Math.PI * 0.47);
     }
 
+    const waypointGroup = new THREE.Group();
+    waypointGroup.visible = false;
+    scene.add(waypointGroup);
+    const raycaster = new THREE.Raycaster();
+
     function setNavigationMode(isLook, syncFromCurrent = true) {
       lookMode = isLook;
+      waypointGroup.visible = isLook;
+      walkPad.classList.toggle('show', isLook);
       if (isLook) {
         controls.enabled = false;
         btnMode.textContent = '👁 Look';
@@ -551,6 +604,26 @@
           controls.update();
         }
       }
+    }
+
+    function walkToPosition(endPosVec) {
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      const keepTarget = endPosVec.clone().add(forward);
+      flyTo([endPosVec.x, endPosVec.y, endPosVec.z], [keepTarget.x, keepTarget.y, keepTarget.z], camera.fov, true);
+    }
+
+    function stepWalk(distMeters, strafeMeters = 0) {
+      if (!lookMode) return;
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      if (forward.lengthSq() > 1e-6) forward.normalize();
+      const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+      const nextPos = camera.position.clone()
+        .addScaledVector(forward, distMeters)
+        .addScaledVector(right, strafeMeters);
+      walkToPosition(nextPos);
     }
 
     // Smooth camera transition (supports both Orbit and Look-Around modes)
@@ -576,13 +649,19 @@
       };
     }
 
-    // Direct 1-finger / mouse look-around + pinch/wheel FOV zoom when in Look mode
+    // Direct 1-finger / mouse look-around + Street View tap-to-walk + pinch/wheel FOV zoom
     const activePointers = new Map();
     let lastPinchDist = null;
+    let pointerDownPos = null;
+    let lastTapTime = 0;
+    let lastTapPos = null;
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
       if (!lookMode) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      }
       lastPinchDist = null;
     });
 
@@ -611,8 +690,52 @@
     });
 
     function endPointer(e) {
+      const wasSingle = activePointers.size === 1 && pointerDownPos;
       activePointers.delete(e.pointerId);
       if (activePointers.size < 2) lastPinchDist = null;
+
+      if (!lookMode || !wasSingle) return;
+      const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      pointerDownPos = null;
+      if (moved > 8) return;
+
+      const ndc = new THREE.Vector2(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        -(e.clientY / window.innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+
+      // 1. Single tap on a glowing Street View floor waypoint ring
+      const wpHits = raycaster.intersectObjects(waypointGroup.children, true);
+      if (wpHits.length > 0) {
+        let obj = wpHits[0].object;
+        while (obj && !obj.userData.cam) obj = obj.parent;
+        if (obj && obj.userData.cam) {
+          const cam = obj.userData.cam;
+          flyTo(cam.position, cam.target, cam.fov || 50, true);
+          return;
+        }
+      }
+
+      // 2. Double-tap / double-click any floor surface to walk there at eye level
+      const now = performance.now();
+      const isDoubleTap = (now - lastTapTime < 340) && lastTapPos &&
+        Math.hypot(e.clientX - lastTapPos.x, e.clientY - lastTapPos.y) < 28;
+      lastTapTime = now;
+      lastTapPos = { x: e.clientX, y: e.clientY };
+
+      if (isDoubleTap && modelRoot) {
+        const hits = raycaster.intersectObject(modelRoot, true).filter((h) => h.object.visible);
+        if (hits.length > 0 && hits[0].face) {
+          const worldNormal = hits[0].face.normal.clone()
+            .transformDirection(hits[0].object.matrixWorld);
+          if (worldNormal.y > 0.65) {
+            const targetPos = hits[0].point.clone();
+            targetPos.y += 1.52; // 5 ft eye level above hit floor
+            walkToPosition(targetPos);
+          }
+        }
+      }
     }
     renderer.domElement.addEventListener('pointerup', endPointer);
     renderer.domElement.addEventListener('pointercancel', endPointer);
@@ -736,10 +859,26 @@
 
     function renderCameras(cameras) {
       camBarEl.innerHTML = '';
+      waypointGroup.clear();
       const filtered = cameras.filter((c) => c.name.startsWith('Cam_'));
       const list = filtered.length > 0 ? filtered : cameras;
 
+      const ringGeo = new THREE.RingGeometry(0.22, 0.34, 28);
+      const hitGeo = new THREE.CircleGeometry(0.45, 24);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+      const hitMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.14 });
+
       for (const cam of list) {
+        if (!cam.name.includes('Overview')) {
+          const marker = new THREE.Group();
+          marker.position.set(cam.position[0], cam.position[1] - 1.48, cam.position[2]);
+          marker.rotation.x = -Math.PI / 2;
+          marker.userData.cam = cam;
+          marker.add(new THREE.Mesh(ringGeo, ringMat));
+          marker.add(new THREE.Mesh(hitGeo, hitMat));
+          waypointGroup.add(marker);
+        }
+
         const btn = document.createElement('button');
         btn.className = 'cam-chip';
         btn.type = 'button';
@@ -871,6 +1010,17 @@
 
     btnMode.addEventListener('click', () => {
       setNavigationMode(!lookMode, true);
+    });
+
+    btnWalkFwd.addEventListener('click', () => stepWalk(1.2));
+    btnWalkBack.addEventListener('click', () => stepWalk(-1.2));
+
+    window.addEventListener('keydown', (e) => {
+      if (!lookMode) return;
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') stepWalk(0.9);
+      else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') stepWalk(-0.9);
+      else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') stepWalk(0, -0.9);
+      else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') stepWalk(0, 0.9);
     });
 
     btnFit.addEventListener('click', fitEntireModel);
