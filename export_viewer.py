@@ -1,19 +1,31 @@
 """
-MA # 79 — One-Click Web Viewer Exporter
-Run this inside Blender (Text Editor -> Run Script) or from CLI:
-    blender --background MA_79_house.blend --python export_viewer.py
+MA # 79 — One-Command Web Viewer Exporter & Publisher
 
-Exports:
-    viewer/MA_79_house.glb   (all collections, including hidden options, tagged with col_paths)
-    viewer/manifest.json     (collection tree, default visibility, and Cam_* viewpoints)
+Run from VS Code terminal (without opening Blender UI):
+    python export_viewer.py
+    python export_viewer.py -m "Updated elevation"
+    python export_viewer.py --no-push
+
+Also works directly inside Blender (Scripting -> Run Script) or via:
+    blender --background MA_79_house.blend --python export_viewer.py
 """
 
+import argparse
+import glob
 import json
 import math
 import os
+import shutil
+import subprocess
+import sys
 import time
-import bpy
-from mathutils import Vector
+
+try:
+    import bpy
+    from mathutils import Vector
+    IN_BLENDER = True
+except ImportError:
+    IN_BLENDER = False
 
 
 def to_gltf_vec(v):
@@ -124,5 +136,60 @@ def export_web_viewer():
     print(f"[export_viewer] Exported {glb_path} ({size_mb:.2f} MB) with {len(cameras)} cameras.")
 
 
+def find_blender():
+    candidates = [
+        r"E:\SteamLibrary\steamapps\common\Blender\blender.exe",
+        shutil.which("blender"),
+    ]
+    candidates.extend(
+        sorted(glob.glob(r"C:\Program Files\Blender Foundation\Blender*\blender.exe"), reverse=True)
+    )
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    raise FileNotFoundError("Could not find blender.exe. Set its path in find_blender().")
+
+
+def cli_publish():
+    parser = argparse.ArgumentParser(description="Headlessly export MA_79_house.blend and push to GitHub Pages.")
+    parser.add_argument("-m", "--message", default="Update 3D model", help="Git commit message")
+    parser.add_argument("--no-push", action="store_true", help="Export viewer files locally without pushing")
+    args = parser.parse_args()
+
+    repo_dir = os.path.dirname(os.path.abspath(__file__))
+    blend_file = os.path.join(repo_dir, "MA_79_house.blend")
+    blender_exe = find_blender()
+
+    print(f"Exporting GLB + manifest headlessly via: {blender_exe}")
+    subprocess.run(
+        [blender_exe, "--background", blend_file, "--python", os.path.abspath(__file__)],
+        cwd=repo_dir,
+        check=True,
+    )
+
+    if args.no_push:
+        print("Export complete (skipped git push due to --no-push).")
+        return
+
+    subprocess.run(["git", "add", "viewer/"], cwd=repo_dir, check=True)
+    status = subprocess.run(
+        ["git", "status", "--porcelain", "viewer/"],
+        cwd=repo_dir,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    if not status.stdout.strip():
+        print("No changes in viewer/ to push.")
+        return
+
+    subprocess.run(["git", "commit", "-m", args.message], cwd=repo_dir, check=True)
+    subprocess.run(["git", "push", "origin", "main"], cwd=repo_dir, check=True)
+    print("Pushed! Live viewer: https://s-venkat-s.github.io/ma-79-house-viewer/")
+
+
 if __name__ == "__main__":
-    export_web_viewer()
+    if IN_BLENDER:
+        export_web_viewer()
+    else:
+        cli_publish()
