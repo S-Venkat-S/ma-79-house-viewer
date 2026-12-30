@@ -1,6 +1,6 @@
 {
   "model": "MA_79_house.glb",
-  "version": 1798533130,
+  "version": 1798660003,
   "title": "MA # 79 \u2014 3D House Model",
   "collections": [
     {
@@ -149,7 +149,7 @@
       "name": "12_MEP_Points",
       "path": "Scene Collection/12_MEP_Points",
       "hidden": false,
-      "object_count": 135,
+      "object_count": 145,
       "children": []
     },
     {
