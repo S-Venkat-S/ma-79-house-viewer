@@ -134,6 +134,228 @@ def export_web_viewer():
 
     size_mb = os.path.getsize(glb_path) / (1024 * 1024)
     print(f"[export_viewer] Exported {glb_path} ({size_mb:.2f} MB) with {len(cameras)} cameras.")
+    export_floorplan_json(out_dir, manifest["version"])
+
+
+def _convex_hull_2d(pts):
+    """Andrew's monotone chain 2D convex hull for clean rectangular/diagonal footprints."""
+    pts = sorted(set((round(p[0], 3), round(p[1], 3)) for p in pts))
+    if len(pts) <= 2:
+        return [list(p) for p in pts]
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower = []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    upper = []
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return [list(p) for p in (lower[:-1] + upper[:-1])]
+
+
+def _obj_footprint(obj):
+    M_TO_FT = 3.28084
+    if obj.type == "MESH" and len(obj.data.vertices) > 0:
+        pts = [obj.matrix_world @ v.co for v in obj.data.vertices]
+        xs = [p.x * M_TO_FT for p in pts]
+        ys = [p.y * M_TO_FT for p in pts]
+        zs = [p.z * M_TO_FT for p in pts]
+        poly = _convex_hull_2d([(p.x * M_TO_FT, p.y * M_TO_FT) for p in pts])
+        return {
+            "name": obj.name,
+            "cx": round((min(xs) + max(xs)) / 2, 2),
+            "cy": round((min(ys) + max(ys)) / 2, 2),
+            "cz": round((min(zs) + max(zs)) / 2, 2),
+            "minZ": round(min(zs), 2),
+            "maxZ": round(max(zs), 2),
+            "w": round(max(xs) - min(xs), 2),
+            "d": round(max(ys) - min(ys), 2),
+            "poly": poly,
+        }
+    loc = obj.matrix_world.translation
+    return {
+        "name": obj.name,
+        "cx": round(loc.x * M_TO_FT, 2),
+        "cy": round(loc.y * M_TO_FT, 2),
+        "cz": round(loc.z * M_TO_FT, 2),
+        "minZ": round(loc.z * M_TO_FT, 2),
+        "maxZ": round(loc.z * M_TO_FT, 2),
+        "w": 0.0,
+        "d": 0.0,
+        "poly": [],
+    }
+
+
+def _classify_mep(name):
+    ln = name.lower()
+    if "switch" in ln:
+        return "switch"
+    if "ac_" in ln or "geyser" in ln or "wm_" in ln or "ev_" in ln or "fridge" in ln or "dishwasher" in ln or "chimney" in ln or "mixi" in ln or "island" in ln or "pc_desk" in ln:
+        return "power_16a"
+    if "solar" in ln or "eb_" in ln or "mcb" in ln:
+        return "power_main"
+    if "cctv" in ln or "router" in ln or "ha_" in ln or "fiber" in ln or "tv_" in ln:
+        return "data_cctv"
+    if "plumb" in ln:
+        return "plumbing"
+    return "socket_6a"
+
+
+def export_floorplan_json(out_dir, version):
+    M_TO_FT = 3.28084
+    fp_path = os.path.join(out_dir, "floorplan_data.json")
+
+    def col_objs(name):
+        c = bpy.data.collections.get(name)
+        if not c:
+            return []
+        objs = list(c.objects)
+        for child in c.children_recursive:
+            objs.extend(child.objects)
+        return objs
+
+    def empty_floor():
+        return {
+            "walls": [], "columns": [], "openings": [],
+            "furniture": [], "lights": [], "fans": [],
+            "mep": [], "labels": [],
+        }
+
+    data = {
+        "version": version,
+        "title": "MA # 79 — 2D Floor Plan & Wiring Diagram",
+        "site": {"walls": [], "columns": [], "utilities": [], "slabs": [], "labels": []},
+        "gf": empty_floor(),
+        "ff": empty_floor(),
+    }
+
+    # Site & Compound
+    for o in col_objs("01_Site_and_Compound"):
+        if o.type != "MESH":
+            continue
+        fp = _obj_footprint(o)
+        ln = o.name.lower()
+        if "compound_wall" in ln:
+            data["site"]["walls"].append(fp)
+        elif "cw_col" in ln:
+            data["site"]["columns"].append(fp)
+        elif any(k in ln for k in ("bore", "septic", "sump", "leach", "rwh", "shed", "compressor")):
+            data["site"]["utilities"].append(fp)
+
+    for o in col_objs("02_Plinth_and_Structure"):
+        if o.type != "MESH":
+            continue
+        ln = o.name.lower()
+        if any(k in ln for k in ("porch", "verandah", "step", "pathway", "pad", "rear_door")):
+            data["site"]["slabs"].append(_obj_footprint(o))
+
+    # Structural Columns
+    for o in col_objs("00_Structural_Fixed"):
+        if o.type != "MESH":
+            continue
+        if o.name.startswith("C") or "col_" in o.name.lower():
+            fp = _obj_footprint(o)
+            if fp["minZ"] < 16.0 and fp["maxZ"] > 5.5:
+                data["gf"]["columns"].append(fp)
+            if fp["maxZ"] > 17.5:
+                data["ff"]["columns"].append(fp)
+
+    # GF & FF Walls (skip floor/roof slabs so walls stay crisp)
+    for o in col_objs("03_Ground_Floor"):
+        if o.type != "MESH":
+            continue
+        ln = o.name.lower()
+        if "wall" in ln or "parapet" in ln:
+            fp = _obj_footprint(o)
+            if "lintel" not in ln:  # lintels sit above doors/windows
+                data["gf"]["walls"].append(fp)
+
+    for o in col_objs("04_First_Floor"):
+        if o.type != "MESH":
+            continue
+        ln = o.name.lower()
+        if "wall" in ln or "parapet" in ln:
+            fp = _obj_footprint(o)
+            if "lintel" not in ln:
+                data["ff"]["walls"].append(fp)
+
+    # Doors & Windows
+    for o in col_objs("08_Door_Window_Placeholders"):
+        if o.type != "MESH":
+            continue
+        if "rail" in o.name.lower():
+            continue
+        fp = _obj_footprint(o)
+        fp["kind"] = "door" if o.name.startswith("Door_") else "window"
+        if fp["cz"] < 16.6:
+            data["gf"]["openings"].append(fp)
+        else:
+            data["ff"]["openings"].append(fp)
+
+    # Furniture, Appliances, Panels
+    skip_furn = ("_door", "_handle", "_pillow", "_mat", "_leg", "_tap", "_seat", "_frame")
+    for o in col_objs("10_Interior_Furniture"):
+        if o.type != "MESH":
+            continue
+        if any(s in o.name.lower() for s in skip_furn) and "maindoor" not in o.name.lower():
+            continue
+        fp = _obj_footprint(o)
+        if fp["cz"] < 16.6:
+            data["gf"]["furniture"].append(fp)
+        else:
+            data["ff"]["furniture"].append(fp)
+
+    # Lights & Fans
+    for o in col_objs("11_Ceiling_Lights_Fans"):
+        if o.type == "LIGHT" and o.name.startswith("Light_Pt_"):
+            fp = _obj_footprint(o)
+            target = data["ff"] if "_FF_" in o.name or fp["cz"] > 18.0 else data["gf"]
+            target["lights"].append(fp)
+        elif o.type == "MESH" and o.name.startswith("Fan_") and o.name.endswith("_Hub"):
+            fp = _obj_footprint(o)
+            target = data["ff"] if "_FF_" in o.name or fp["cz"] > 18.0 else data["gf"]
+            target["fans"].append(fp)
+
+    # MEP Points (skip sub-pin/rocker geometry)
+    for o in col_objs("12_MEP_Points"):
+        if o.type != "MESH":
+            continue
+        ln = o.name.lower()
+        if any(ln.endswith(suf) for suf in ("_pine", "_pinl", "_pinn", "_rocker", "_rocker1", "_rocker2")):
+            continue
+        fp = _obj_footprint(o)
+        fp["category"] = _classify_mep(o.name)
+        if fp["category"] == "plumbing":
+            continue
+        if fp["cz"] < 16.6:
+            fp["ffl"] = round(fp["cz"] - 5.0, 2)
+            data["gf"]["mep"].append(fp)
+        else:
+            fp["ffl"] = round(fp["cz"] - 17.0, 2)
+            data["ff"]["mep"].append(fp)
+
+    # Room Labels
+    for o in col_objs("06_Room_Labels"):
+        if o.type != "FONT":
+            continue
+        fp = _obj_footprint(o)
+        fp["text"] = o.data.body.replace("\n", " ")
+        if o.name.startswith("Site_"):
+            data["site"]["labels"].append(fp)
+        elif o.name.startswith("FF_"):
+            data["ff"]["labels"].append(fp)
+        else:
+            data["gf"]["labels"].append(fp)
+
+    with open(fp_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"))
+    print(f"[export_viewer] Exported 2D floorplan data to {fp_path}")
 
 
 def find_blender():
