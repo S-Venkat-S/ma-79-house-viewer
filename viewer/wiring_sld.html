@@ -1877,7 +1877,7 @@ function renderBoq() {
     `MZSW101M2W_AN,${addSpare(sum.sw2)}`,
     `MZSW161M1W_AN,${addSpare(sum.skt16)}`,
     `MZSWI202MDP_AN,${sum.dp20}`,
-    `MZBPI2M_AN,1`,
+    `MZBPI1M_AN,1`,
     `MZSO62M3P_AN,${addSpare(sum.skt6)}`,
     `MZSO6162M3P_AN,${addSpare(sum.skt16)}`,
     `MZRJ451M_AN,${sum.lan + 1}`,
@@ -1886,6 +1886,12 @@ function renderBoq() {
     `MZCP4M_AN,11`,
     `MZCP6M_AN,7`,
     `MZCP8MH_AN,5`,
+    `EZ9F21110,4`,
+    `EZ9F71116,7`,
+    `EZ9F71120,3`,
+    `EZ9F71240,2`,
+    `EZ9S66463,1`,
+    `EZ9R35463,1`,
   ].join("\n");
   document.getElementById("skuBulkText").textContent = bulkLines;
   document.getElementById("btnCopySku").onclick = () => {
