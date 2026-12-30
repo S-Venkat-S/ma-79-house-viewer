@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MA #79 — Professional Electrical SLD (Solar + 4P RCBO + 3-Phase Selector 16-Way DB)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #d8e0ea;
+    --text: #0f172a;
+    --muted: #475569;
+    --r: #dc2626;
+    --y: #d97706;
+    --b: #2563eb;
+    --n: #1e293b;
+    --pe: #16a34a;
+    --sig: #7c3aed;
+    --dc: #ea580c;
+    --accent: #0f766e;
+    --accent-bg: #ccfbf1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  header {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 12px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid #0d9488;
+  }
+  .title-block h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  .title-block .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+  .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: #e2e8f0;
+  }
+  .pill strong { color: #5eead4; }
+
+  .toolbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: var(--shadow);
+  }
+  .tabs, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tab-btn, .ctrl-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover, .ctrl-btn:hover { background: #e2e8f0; }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .ctrl-btn.warn.active { background: #b45309; border-color: #b45309; }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+  }
+  .ctrl-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+  .main-wrap { padding: 14px 20px 26px; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .sld-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1150px) { .sld-layout { grid-template-columns: 1fr; } }
+
+  .canvas-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .canvas-bar {
+    padding: 8px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .legend-inline { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 11.5px; }
+  .leg-line { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  .svg-viewport {
+    width: 100%;
+    height: 780px;
+    overflow: auto;
+    background: #ffffff;
+    cursor: grab;
+    position: relative;
+  }
+  .svg-viewport:active { cursor: grabbing; }
+  svg#sldSvg {
+    display: block;
+    transform-origin: 0 0;
+    transition: transform 0.12s ease-out;
+  }
+
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 15px;
+    position: sticky;
+    top: 70px;
+  }
+  .inspector h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    background: var(--accent-bg);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .insp-desc { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+  .kv-list {
+    display: grid;
+    grid-template-columns: 102px 1fr;
+    gap: 6px 10px;
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .kv-list dt { font-weight: 700; color: var(--muted); }
+  .kv-list dd { margin: 0; font-weight: 600; color: var(--text); }
+  .insp-note {
+    margin-top: 12px;
+    padding: 10px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #92400e;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .stat-card .val { font-size: 20px; font-weight: 800; margin: 4px 0 2px; }
+  .stat-card .dtl { font-size: 11.5px; color: var(--muted); }
+
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .table-head {
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table-head h3 { margin: 0; font-size: 15px; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input[type="search"] {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12.5px;
+    background: #fff;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; font-size: 11.5px; text-transform: uppercase; color: #334155; }
+  tr:hover td { background: #f8fafc; }
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #fff; }
+  .tag-r { background: var(--r); }
+  .tag-y { background: var(--y); }
+  .tag-b { background: var(--b); }
+  .tag-gf { background: #0f766e; }
+  .tag-ff { background: #6d28d9; }
+
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .note-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .note-box h3 { margin: 0 0 10px; font-size: 15px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .note-box ul { margin: 0; padding-left: 18px; font-size: 12.5px; }
+  .note-box li { margin-bottom: 6px; }
+
+  .node-box { cursor: pointer; transition: filter 0.12s; }
+  .node-box:hover > rect { filter: drop-shadow(0 0 5px rgba(15, 118, 110, 0.45)); }
+  .node-box.selected > rect { stroke: #0f766e !important; stroke-width: 2.8px !important; }
+  .wire-dim { opacity: 0.16; }
+  .wire-pulse { stroke-dasharray: 7 4; animation: flow 1.1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -22; } }
+
+  @media print {
+    header, .toolbar, .inspector { display: none !important; }
+    .sld-layout { grid-template-columns: 1fr; }
+    .svg-viewport { height: auto; overflow: visible; }
+    .view-panel { display: block !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>MA #79 — Professional Electrical SLD (G+1 House | Solar Hybrid + 4P RCBO + 3-Phase Selector 16-Way DB)</h1>
+    <div class="sub">Client: Mr. S. Venkatesh | Location: Tirunelveli (TNPDCL 3-Phase) | Architect: Miftah Architects | Built-up: 1,508 Sq.Ft. (GF 1,060 + FF 448)</div>
+  </div>
+  <div class="meta-pills">
+    <a class="pill" href="index.html" style="text-decoration:none;background:#0f766e;border-color:#14b8a6;color:#fff;font-weight:700;">🧊 3D View</a>
+    <a class="pill" href="floorplan.html" style="text-decoration:none;background:#1d4ed8;border-color:#3b82f6;color:#fff;font-weight:700;">📐 2D Plan</a>
+    <span class="pill">Supply: <strong>415/230V 3P+N</strong></span>
+    <span class="pill">Inverter: <strong>Deye 3.6K/5K 1-Ph</strong></span>
+    <span class="pill">RCBO: <strong>1× 4P 63A 30mA</strong></span>
+    <span class="pill">DB: <strong>16-Way (14 Active + 2 Spare)</strong></span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="sld">1. Professional SLD Schematic</button>
+    <button class="tab-btn" data-tab="floorplan">2. GF &amp; FF Floor Plan Points (LED / BLDC / Exhaust)</button>
+    <button class="tab-btn" data-tab="schedule">3. 16-Way MCB &amp; Room Schedule</button>
+    <button class="tab-btn" data-tab="specs">4. Cable, 4P RCBO &amp; Earthing Notes</button>
+  </div>
+  <div class="controls" id="sldControls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Sim Mode:</span>
+      <button class="ctrl-btn active" data-mode="grid">Grid Normal</button>
+      <button class="ctrl-btn warn" data-mode="backup">Power Cut (Inverter)</button>
+      <button class="ctrl-btn" data-mode="bypass">Bypass (S1=II)</button>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Highlight:</span>
+      <button class="ctrl-btn active" data-phase="all">All</button>
+      <button class="ctrl-btn" data-phase="R">Bank 1 (R_inv)</button>
+      <button class="ctrl-btn" data-phase="Y">Bank 2 (Y)</button>
+      <button class="ctrl-btn" data-phase="B">Bank 3 (B)</button>
+    </div>
+    <div class="ctrl-group">
+      <button class="ctrl-btn" id="zoomOut">−</button>
+      <span id="zoomPct" style="font-size:12px;font-weight:700;min-width:42px;text-align:center;">100%</span>
+      <button class="ctrl-btn" id="zoomIn">+</button>
+      <button class="ctrl-btn" id="zoomReset">Fit</button>
+      <button class="ctrl-btn" onclick="window.print()">Print / PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- TAB 1: PROFESSIONAL SLD -->
+  <section class="view-panel active" id="tab-sld">
+    <div class="sld-layout">
+      <div class="canvas-card">
+        <div class="canvas-bar">
+          <div class="legend-inline">
+            <span class="leg-item"><span class="leg-line" style="background:var(--r)"></span>R / R_inv</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--y)"></span>Y Phase</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--b)"></span>B Phase</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--n)"></span>Neutral (N / N_RCBO)</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--pe)"></span>Earth (PE)</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--dc)"></span>Solar / Battery DC</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--sig);border-top:2px dashed var(--sig);height:0"></span>CT / BMS Signal</span>
+          </div>
+          <span id="modeBanner" style="font-weight:700;color:#0f766e;">Mode: Grid Normal (All 3 Phases + Solar Hybrid Active)</span>
+        </div>
+
+        <div class="svg-viewport" id="svgViewport">
+          <svg id="sldSvg" width="1860" height="1360" viewBox="0 0 1860 1360" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Reusable IEC MCB Symbol (horizontal, width 46) -->
+              <g id="sym-mcb">
+                <line x1="0" y1="0" x2="10" y2="0" stroke="#0f172a" stroke-width="2"/>
+                <line x1="10" y1="0" x2="28" y2="-10" stroke="#0f172a" stroke-width="2.2"/>
+                <circle cx="10" cy="0" r="2.2" fill="#0f172a"/>
+                <circle cx="30" cy="0" r="2.2" fill="#0f172a"/>
+                <line x1="30" y1="0" x2="44" y2="0" stroke="#0f172a" stroke-width="2"/>
+                <!-- Thermal-magnetic trip box -->
+                <rect x="14" y="4" width="12" height="7" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+              </g>
+              <!-- Earth Symbol -->
+              <g id="sym-earth">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#16a34a" stroke-width="2"/>
+                <line x1="-10" y1="8" x2="10" y2="8" stroke="#16a34a" stroke-width="2"/>
+                <line x1="-6" y1="12" x2="6" y2="12" stroke="#16a34a" stroke-width="1.8"/>
+                <line x1="-2.5" y1="16" x2="2.5" y2="16" stroke="#16a34a" stroke-width="1.6"/>
+              </g>
+            </defs>
+
+            <!-- CAD Drawing Border + Grid Index -->
+            <rect x="12" y="12" width="1836" height="1336" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="24" y="24" width="1812" height="1312" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+
+            <!-- ==================== UPPER ZONE: OUTER SUPPLY + SOLAR + 4P RCBO ==================== -->
+            <rect x="34" y="34" width="1792" height="405" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 4" rx="4"/>
+            <text x="48" y="54" font-size="12.5" font-weight="800" fill="#0f172a">SHEET 1A — INCOMING TNPDCL SUPPLY, SOLAR PV + BATTERY, DEYE HYBRID INVERTER &amp; 4P RCBO</text>
+
+            <!-- W1 TNPDCL -->
+            <g class="node-box" data-id="W1">
+              <rect x="52" y="76" width="185" height="60" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="144" y="97" text-anchor="middle" font-size="11.5" font-weight="800">W1 TNPDCL SUPPLY</text>
+              <text x="144" y="113" text-anchor="middle" font-size="10" fill="#475569">415/230 V, 3P+N, Service Fuses</text>
+              <text x="144" y="127" text-anchor="middle" font-size="9.5" fill="#475569">4×10 mm² Cu</text>
+            </g>
+
+            <line class="w-grid w-R" x1="85" y1="136" x2="85" y2="168" stroke="#dc2626" stroke-width="2.4"/>
+            <line class="w-grid w-Y" x1="125" y1="136" x2="125" y2="168" stroke="#d97706" stroke-width="2.4"/>
+            <line class="w-grid w-B" x1="165" y1="136" x2="165" y2="168" stroke="#2563eb" stroke-width="2.4"/>
+            <line class="w-grid w-N" x1="205" y1="136" x2="205" y2="168" stroke="#1e293b" stroke-width="2.4"/>
+
+            <!-- M1 NET METER -->
+            <g class="node-box" data-id="M1">
+              <rect x="52" y="168" width="185" height="56" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="144" y="190" text-anchor="middle" font-size="11.5" font-weight="800">M1 NET METER</text>
+              <text x="144" y="206" text-anchor="middle" font-size="10" fill="#475569">3-Phase Bidirectional (kWh)</text>
+              <text x="144" y="218" text-anchor="middle" font-size="9.5" fill="#475569">TNPDCL Net Metering</text>
+            </g>
+
+            <line class="w-grid w-R" x1="85" y1="224" x2="85" y2="254" stroke="#dc2626" stroke-width="2.4"/>
+            <line class="w-grid w-Y" x1="125" y1="224" x2="125" y2="254" stroke="#d97706" stroke-width="2.4"/>
+            <line class="w-grid w-B" x1="165" y1="224" x2="165" y2="254" stroke="#2563eb" stroke-width="2.4"/>
+            <line class="w-grid w-N" x1="205" y1="224" x2="205" y2="254" stroke="#1e293b" stroke-width="2.4"/>
+
+            <!-- Q1 MAIN ISOLATOR -->
+            <g class="node-box" data-id="Q1">
+              <rect x="52" y="254" width="185" height="52" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="144" y="275" text-anchor="middle" font-size="11.5" font-weight="800">Q1 MAIN ISOLATOR</text>
+              <text x="144" y="292" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">4P 63 A (4×10 mm² Cu)</text>
+            </g>
+
+            <!-- CT1 -->
+            <circle cx="85" cy="324" r="7" fill="none" stroke="#7c3aed" stroke-width="2"/>
+            <text x="58" y="328" font-size="9.5" font-weight="700" fill="#7c3aed">CT1</text>
+            <polyline class="w-sig" points="78,324 38,324 38,238 560,238 560,210" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <text x="355" y="232" font-size="9.5" font-weight="700" fill="#7c3aed">CT1 Signal to INV1</text>
+
+            <!-- Horizontal Incoming Busbars -->
+            <polyline class="w-grid w-R" points="85,306 85,346 1120,346" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+            <text x="1045" y="340" font-size="10.5" font-weight="800" fill="#dc2626">R grid</text>
+
+            <polyline class="w-grid w-Y" points="125,306 125,368 1280,368" fill="none" stroke="#d97706" stroke-width="2.5"/>
+            <text x="1220" y="362" font-size="10.5" font-weight="800" fill="#d97706">Y (Grid)</text>
+
+            <polyline class="w-grid w-B" points="165,306 165,390 1280,390" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="1220" y="384" font-size="10.5" font-weight="800" fill="#2563eb">B (Grid)</text>
+
+            <polyline class="w-grid w-N w-inv" points="205,306 205,412 1280,412" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="1215" y="406" font-size="10.5" font-weight="800" fill="#1e293b">N (Main)</text>
+
+            <!-- SPD1 -->
+            <g class="node-box" data-id="SPD1">
+              <rect x="275" y="324" width="95" height="46" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+              <text x="322" y="344" text-anchor="middle" font-size="11" font-weight="800">SPD1</text>
+              <text x="322" y="360" text-anchor="middle" font-size="9.5" fill="#475569">AC Type 2</text>
+            </g>
+            <line class="w-grid w-R" x1="290" y1="346" x2="290" y2="324" stroke="#dc2626" stroke-width="1.5"/><circle cx="290" cy="346" r="3" fill="#dc2626"/>
+            <line class="w-grid w-Y" x1="312" y1="368" x2="312" y2="370" stroke="#d97706" stroke-width="1.5"/><circle cx="312" cy="368" r="3" fill="#d97706"/>
+            <line class="w-grid w-B" x1="334" y1="390" x2="334" y2="370" stroke="#2563eb" stroke-width="1.5"/><circle cx="334" cy="390" r="3" fill="#2563eb"/>
+            <line class="w-grid w-N" x1="356" y1="412" x2="356" y2="370" stroke="#1e293b" stroke-width="1.5"/><circle cx="356" cy="412" r="3" fill="#1e293b"/>
+
+            <!-- Earth Bar E -->
+            <g class="node-box" data-id="EARTH">
+              <rect x="405" y="324" width="140" height="44" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+              <text x="475" y="344" text-anchor="middle" font-size="11" font-weight="800" fill="#14532d">E EARTH BAR</text>
+              <text x="475" y="359" text-anchor="middle" font-size="9.5" fill="#166534">Main 10 mm² Cu</text>
+            </g>
+            <use href="#sym-earth" x="475" y="368"/>
+
+            <!-- PV1 + Q4 -->
+            <g class="node-box" data-id="PV1">
+              <rect x="590" y="64" width="150" height="46" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+              <text x="665" y="84" text-anchor="middle" font-size="11" font-weight="800">PV1 Solar Array</text>
+              <text x="665" y="99" text-anchor="middle" font-size="9.5" fill="#9a3412">Open Terrace Roof</text>
+            </g>
+            <line class="w-inv" x1="635" y1="110" x2="635" y2="126" stroke="#ea580c" stroke-width="2"/>
+            <line class="w-inv" x1="695" y1="110" x2="695" y2="126" stroke="#1e293b" stroke-width="2"/>
+
+            <g class="node-box" data-id="Q4">
+              <rect x="590" y="126" width="150" height="42" rx="4" fill="#fff" stroke="#ea580c" stroke-width="1.6"/>
+              <text x="665" y="144" text-anchor="middle" font-size="11" font-weight="800">Q4 + SPD2 (DC)</text>
+              <text x="665" y="159" text-anchor="middle" font-size="9.5" fill="#475569">≥600V DC, 4-6 mm²</text>
+            </g>
+            <line class="w-inv" x1="635" y1="168" x2="635" y2="188" stroke="#ea580c" stroke-width="2"/>
+            <line class="w-inv" x1="695" y1="168" x2="695" y2="188" stroke="#1e293b" stroke-width="2"/>
+
+            <!-- BT1 + F1 -->
+            <g class="node-box" data-id="BT1">
+              <rect x="780" y="64" width="155" height="46" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+              <text x="857" y="84" text-anchor="middle" font-size="11" font-weight="800">BT1 Li-ion + BMS</text>
+              <text x="857" y="99" text-anchor="middle" font-size="9.5" fill="#9a3412">48V Class Storage</text>
+            </g>
+            <line class="w-inv" x1="827" y1="110" x2="827" y2="126" stroke="#ea580c" stroke-width="2.4"/>
+            <line class="w-inv" x1="887" y1="110" x2="887" y2="126" stroke="#1e293b" stroke-width="2.4"/>
+
+            <g class="node-box" data-id="F1">
+              <rect x="780" y="126" width="155" height="42" rx="4" fill="#fff" stroke="#ea580c" stroke-width="1.6"/>
+              <text x="857" y="144" text-anchor="middle" font-size="11" font-weight="800">F1 DC Fuse/Isolator</text>
+              <text x="857" y="159" text-anchor="middle" font-size="9.5" fill="#475569">Per Deye Manual</text>
+            </g>
+            <line class="w-inv" x1="827" y1="168" x2="827" y2="188" stroke="#ea580c" stroke-width="2.4"/>
+            <line class="w-inv" x1="887" y1="168" x2="887" y2="188" stroke="#1e293b" stroke-width="2.4"/>
+            <polyline class="w-sig" points="935,88 970,88 970,210 935,210" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <text x="977" y="150" font-size="9.5" font-weight="700" fill="#7c3aed">BMS CAN</text>
+
+            <!-- INV1 -->
+            <g class="node-box" data-id="INV1">
+              <rect x="590" y="188" width="345" height="68" rx="5" fill="#ecfeff" stroke="#0e7490" stroke-width="2.2"/>
+              <text x="762" y="211" text-anchor="middle" font-size="12.5" font-weight="800" fill="#164e63">INV1 DEYE HYBRID INVERTER</text>
+              <text x="762" y="228" text-anchor="middle" font-size="10.5" font-weight="600" fill="#155e75">SUN-3.6K / 5K-SG01/03LP1 (1-Phase)</text>
+              <text x="660" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">GRID L / N</text>
+              <text x="865" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">LOAD L / N</text>
+            </g>
+
+            <!-- Q2 -->
+            <line class="w-grid w-R" x1="635" y1="256" x2="635" y2="276" stroke="#dc2626" stroke-width="2.2"/>
+            <line class="w-grid w-N" x1="680" y1="256" x2="680" y2="276" stroke="#1e293b" stroke-width="2.2"/>
+            <g class="node-box" data-id="Q2">
+              <rect x="610" y="276" width="95" height="36" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+              <text x="657" y="292" text-anchor="middle" font-size="10.5" font-weight="800">Q2 (2P 40A)</text>
+              <text x="657" y="305" text-anchor="middle" font-size="9.5" fill="#475569">6 mm² Cu</text>
+            </g>
+            <line class="w-grid w-R" x1="635" y1="312" x2="635" y2="346" stroke="#dc2626" stroke-width="2.2"/><circle cx="635" cy="346" r="3.5" fill="#dc2626"/>
+            <line class="w-grid w-N" x1="680" y1="312" x2="680" y2="412" stroke="#1e293b" stroke-width="2.2"/><circle cx="680" cy="412" r="3.5" fill="#1e293b"/>
+
+            <!-- Q3 -->
+            <line class="w-inv w-R" x1="840" y1="256" x2="840" y2="276" stroke="#dc2626" stroke-width="2.2"/>
+            <line class="w-inv w-N" x1="885" y1="256" x2="885" y2="276" stroke="#1e293b" stroke-width="2.2"/>
+            <g class="node-box" data-id="Q3">
+              <rect x="815" y="276" width="95" height="36" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+              <text x="862" y="292" text-anchor="middle" font-size="10.5" font-weight="800">Q3 (2P 40A)</text>
+              <text x="862" y="305" text-anchor="middle" font-size="9.5" fill="#475569">6 mm² Cu</text>
+            </g>
+            <line class="w-inv w-N" x1="885" y1="312" x2="885" y2="412" stroke="#1e293b" stroke-width="2.2"/><circle cx="885" cy="412" r="3.5" fill="#1e293b"/>
+            <text x="893" y="404" font-size="9.5" font-weight="700" fill="#1e293b">N link*</text>
+
+            <!-- S1 BYPASS -->
+            <polyline class="w-inv w-R" points="840,312 840,324 1085,324 1085,304" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+            <line class="w-grid w-R" x1="1120" y1="346" x2="1120" y2="304" stroke="#dc2626" stroke-width="2.2"/>
+            <g class="node-box" data-id="S1">
+              <rect x="1055" y="248" width="110" height="56" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+              <text x="1110" y="268" text-anchor="middle" font-size="11" font-weight="800">S1 BYPASS</text>
+              <text x="1110" y="284" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">40 A I-0-II</text>
+              <text x="1110" y="297" text-anchor="middle" font-size="9" fill="#78350f">I=Inv | II=Grid</text>
+            </g>
+            <polyline class="w-R w-r-out" points="1165,276 1225,276 1225,346 1280,346" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+            <text x="1195" y="269" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">R_inv</text>
+
+            <!-- 4P RCBO_MAIN with IEC Toroid Symbol -->
+            <g class="node-box" data-id="RCBO_MAIN">
+              <rect x="1280" y="322" width="235" height="104" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.4"/>
+              <text x="1397" y="341" text-anchor="middle" font-size="12" font-weight="800" fill="#991b1b">RCBO_MAIN (4P 63A, 30mA)</text>
+              <!-- 4 poles + toroid inside -->
+              <line x1="1290" y1="350" x2="1505" y2="350" stroke="#dc2626" stroke-width="1.8"/>
+              <line x1="1290" y1="368" x2="1505" y2="368" stroke="#d97706" stroke-width="1.8"/>
+              <line x1="1290" y1="386" x2="1505" y2="386" stroke="#2563eb" stroke-width="1.8"/>
+              <line x1="1290" y1="404" x2="1505" y2="404" stroke="#1e293b" stroke-width="1.8"/>
+              <ellipse cx="1397" cy="377" rx="14" ry="33" fill="none" stroke="#991b1b" stroke-width="2" stroke-dasharray="3 2"/>
+              <text x="1455" y="362" font-size="9" font-weight="700" fill="#7f1d1d">Type A</text>
+              <text x="1455" y="398" font-size="9" font-weight="700" fill="#7f1d1d">Replaces</text>
+              <text x="1455" y="410" font-size="9" font-weight="700" fill="#7f1d1d">3×2P RCBO</text>
+            </g>
+
+            <!-- Protected Output Busbars -->
+            <line class="w-R w-r-out" x1="1515" y1="346" x2="1800" y2="346" stroke="#dc2626" stroke-width="2.6"/>
+            <text x="1635" y="340" font-size="10.5" font-weight="800" fill="#dc2626">R_inv' (Protected Bus)</text>
+
+            <line class="w-grid w-Y" x1="1515" y1="368" x2="1800" y2="368" stroke="#d97706" stroke-width="2.6"/>
+            <text x="1635" y="362" font-size="10.5" font-weight="800" fill="#d97706">Y' (Protected Bus)</text>
+
+            <line class="w-grid w-B" x1="1515" y1="390" x2="1800" y2="390" stroke="#2563eb" stroke-width="2.6"/>
+            <text x="1635" y="384" font-size="10.5" font-weight="800" fill="#2563eb">B' (Protected Bus)</text>
+
+            <line class="w-N w-inv" x1="1515" y1="412" x2="1800" y2="412" stroke="#1e293b" stroke-width="2.6"/>
+            <text x="1635" y="406" font-size="10.5" font-weight="800" fill="#1e293b">N_RCBO (Protected Neutral)</text>
+
+            <!-- ==================== LOWER ZONE: 3-PHASE SELECTOR + 16-WAY MCB DB (DETAILED SLD) ==================== -->
+            <rect x="34" y="452" width="1792" height="872" fill="#ffffff" stroke="#0f766e" stroke-width="2.2" rx="4"/>
+            <rect x="34" y="452" width="1792" height="32" fill="#0f766e"/>
+            <text x="50" y="473" font-size="13" font-weight="800" fill="#ffffff">SHEET 1B — 3-PHASE SELECTOR + 16-WAY MCB DISTRIBUTION BOARD (DETAILED SELECTOR &amp; MCB WIRING SLD)</text>
+
+            <!-- 4-WIRE DB FEEDER BUSBARS RUNNING ACROSS TOP OF DB -->
+            <!-- R_inv' feeder -->
+            <polyline class="w-R w-r-out" points="1800,346 1814,346 1814,498 60,498" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+            <text x="68" y="493" font-size="9.5" font-weight="800" fill="#dc2626">R_inv' (6 mm²)</text>
+            <!-- Y' feeder -->
+            <polyline class="w-grid w-Y" points="1800,368 1820,368 1820,514 60,514" fill="none" stroke="#d97706" stroke-width="2.4"/>
+            <text x="68" y="509" font-size="9.5" font-weight="800" fill="#d97706">Y' (6 mm²)</text>
+            <!-- B' feeder -->
+            <polyline class="w-grid w-B" points="1800,390 1826,390 1826,530 60,530" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+            <text x="68" y="525" font-size="9.5" font-weight="800" fill="#2563eb">B' (6 mm²)</text>
+            <!-- N_RCBO feeder -->
+            <polyline class="w-N w-inv" points="1800,412 1832,412 1832,546 60,546" fill="none" stroke="#1e293b" stroke-width="2.4"/>
+            <text x="68" y="541" font-size="9.5" font-weight="800" fill="#1e293b">N_RCBO (Common Protected Neutral Bar)</text>
+            <!-- PE Earth Bar feeder -->
+            <polyline points="545,346 572,346 572,445 48,445 48,562 1800,562" fill="none" stroke="#16a34a" stroke-width="2.2"/>
+            <text x="68" y="557" font-size="9.5" font-weight="800" fill="#16a34a">PE (DB Earth Bar — 6 mm² Cu min)</text>
+
+            <!-- ==================== BANK 1: SS1 SELECTOR + WAYS 01-06 ==================== -->
+            <!-- 3-Phase Taps into SS1 (R, Y, B explicitly shown!) -->
+            <line class="w-R w-r-out" x1="215" y1="498" x2="215" y2="578" stroke="#dc2626" stroke-width="2"/><circle cx="215" cy="498" r="3.5" fill="#dc2626"/>
+            <line class="w-grid w-Y" x1="275" y1="514" x2="275" y2="578" stroke="#d97706" stroke-width="2"/><circle cx="275" cy="514" r="3.5" fill="#d97706"/>
+            <line class="w-grid w-B" x1="335" y1="530" x2="335" y2="578" stroke="#2563eb" stroke-width="2"/><circle cx="335" cy="530" r="3.5" fill="#2563eb"/>
+
+            <g class="node-box" data-id="SS1">
+              <rect x="180" y="578" width="210" height="72" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+              <text x="285" y="596" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">SS1 SELECTOR (1P 40A)</text>
+              <!-- Rotary selector internal wiring R-0-Y-0-B -->
+              <circle cx="215" cy="610" r="3" fill="#dc2626"/><text x="202" y="613" font-size="8.5" font-weight="800" fill="#dc2626">R</text>
+              <circle cx="275" cy="610" r="3" fill="#d97706"/><text x="262" y="613" font-size="8.5" font-weight="800" fill="#d97706">Y</text>
+              <circle cx="335" cy="610" r="3" fill="#2563eb"/><text x="322" y="613" font-size="8.5" font-weight="800" fill="#2563eb">B</text>
+              <!-- Wiper connected to R (default) -->
+              <line x1="215" y1="610" x2="275" y2="632" stroke="#dc2626" stroke-width="2.4"/>
+              <circle cx="275" cy="632" r="3.5" fill="#0f172a"/>
+              <text x="355" y="636" font-size="9" font-weight="700" fill="#475569">R-0-Y-0-B</text>
+            </g>
+
+            <!-- Bank 1 Outgoing Live Busbar + N + PE drop rails -->
+            <polyline class="w-R w-r-out" points="275,650 275,668 72,668 72,1180" fill="none" stroke="#dc2626" stroke-width="2.8"/>
+            <line class="w-N w-inv" x1="88" y1="546" x2="88" y2="1180" stroke="#1e293b" stroke-width="2"/><circle cx="88" cy="546" r="3" fill="#1e293b"/>
+            <line x1="104" y1="562" x2="104" y2="1180" stroke="#16a34a" stroke-width="1.8"/><circle cx="104" cy="562" r="3" fill="#16a34a"/>
+
+            <!-- BANK 1 MCB WAYS (W01 - W06) with IEC MCB Symbol + L/N/PE + Field Box -->
+            <!-- W01 -->
+            <g class="node-box" data-id="W01">
+              <line class="w-R w-r-out" x1="72" y1="712" x2="118" y2="712" stroke="#dc2626" stroke-width="2"/><circle cx="72" cy="712" r="3" fill="#dc2626"/>
+              <use href="#sym-mcb" x="118" y="712"/>
+              <text x="140" y="698" text-anchor="middle" font-size="9.5" font-weight="800">10A B</text>
+              <line class="w-R w-r-out" x1="162" y1="712" x2="215" y2="712" stroke="#dc2626" stroke-width="2"/>
+              <line class="w-N w-inv" x1="88" y1="724" x2="215" y2="724" stroke="#1e293b" stroke-width="1.6"/><circle cx="88" cy="724" r="2.5" fill="#1e293b"/>
+              <line x1="104" y1="734" x2="215" y2="734" stroke="#16a34a" stroke-width="1.5"/><circle cx="104" cy="734" r="2.5" fill="#16a34a"/>
+              <text x="188" y="707" text-anchor="middle" font-size="8.5" fill="#475569">1.5mm²</text>
+              <rect x="215" y="684" width="385" height="66" rx="4" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+              <text x="226" y="702" font-size="11" font-weight="800" fill="#991b1b">W01 | GF-L1 — Living, Dining, TV, Verandah &amp; Pooja</text>
+              <text x="226" y="718" font-size="9.8" fill="#334155">Lights, 3× Fans, TV + Wi-Fi 6A, MD1 Light, Pooja 6A (650 W)</text>
+              <text x="226" y="734" font-size="9" fill="#64748b">Cable: 2×1.5 + 1.5E mm² Cu | Living 17'4.5"×16'0"</text>
+            </g>
+
+            <!-- W02 -->
+            <g class="node-box" data-id="W02">
+              <line class="w-R w-r-out" x1="72" y1="798" x2="118" y2="798" stroke="#dc2626" stroke-width="2"/><circle cx="72" cy="798" r="3" fill="#dc2626"/>
+              <use href="#sym-mcb" x="118" y="798"/>
+              <text x="140" y="784" text-anchor="middle" font-size="9.5" font-weight="800">10A B</text>
+              <line class="w-R w-r-out" x1="162" y1="798" x2="215" y2="798" stroke="#dc2626" stroke-width="2"/>
+              <line class="w-N w-inv" x1="88" y1="810" x2="215" y2="810" stroke="#1e293b" stroke-width="1.6"/><circle cx="88" cy="810" r="2.5" fill="#1e293b"/>
+              <line x1="104" y1="820" x2="215" y2="820" stroke="#16a34a" stroke-width="1.5"/><circle cx="104" cy="820" r="2.5" fill="#16a34a"/>
+              <text x="188" y="793" text-anchor="middle" font-size="8.5" fill="#475569">1.5mm²</text>
+              <rect x="215" y="770" width="385" height="66" rx="4" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+              <text x="226" y="788" font-size="11" font-weight="800" fill="#991b1b">W02 | GF-L2 — GF M.Bedroom &amp; A.Toilet</text>
+              <text x="226" y="804" font-size="9.8" fill="#334155">Lights, Fan, Work Table 6A, Bedside 6A + 2-Way, Exhaust (400 W)</text>
+              <text x="226" y="820" font-size="9" fill="#64748b">Cable: 2×1.5 + 1.5E mm² Cu | M.Bed 11'×16', A.Toilet 7'×6'6"</text>
+            </g>
+
+            <!-- W03 -->
+            <g class="node-box" data-id="W03">
+              <line class="w-R w-r-out" x1="72" y1="884" x2="118" y2="884" stroke="#dc2626" stroke-width="2"/><circle cx="72" cy="884" r="3" fill="#dc2626"/>
+              <use href="#sym-mcb" x="118" y="884"/>
+              <text x="140" y="870" text-anchor="middle" font-size="9.5" font-weight="800">10A B</text>
+              <line class="w-R w-r-out" x1="162" y1="884" x2="215" y2="884" stroke="#dc2626" stroke-width="2"/>
+              <line class="w-N w-inv" x1="88" y1="896" x2="215" y2="896" stroke="#1e293b" stroke-width="1.6"/><circle cx="88" cy="896" r="2.5" fill="#1e293b"/>
+              <line x1="104" y1="906" x2="215" y2="906" stroke="#16a34a" stroke-width="1.5"/><circle cx="104" cy="906" r="2.5" fill="#16a34a"/>
+              <text x="188" y="879" text-anchor="middle" font-size="8.5" fill="#475569">1.5mm²</text>
+              <rect x="215" y="856" width="385" height="66" rx="4" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+              <text x="226" y="874" font-size="11" font-weight="800" fill="#991b1b">W03 | GF-L3 — Bedroom 02, C.Toilet &amp; Staircase</text>
+              <text x="226" y="890" font-size="9.8" fill="#334155">Lights, Fan, Bedside 6A, C.Toilet Exh, Stair UP 2-Way (400 W)</text>
+              <text x="226" y="906" font-size="9" fill="#64748b">Cable: 2×1.5 + 1.5E mm² Cu | Bed 02 11'×11', C.Toilet 7'×5'</text>
+            </g>
+
+            <!-- W04 -->
+            <g class="node-box" data-id="W04">
+              <line class="w-R w-r-out" x1="72" y1="970" x2="118" y2="970" stroke="#dc2626" stroke-width="2"/><circle cx="72" cy="970" r="3" fill="#dc2626"/>
+              <use href="#sym-mcb" x="118" y="970"/>
+              <text x="140" y="956" text-anchor="middle" font-size="9.5" font-weight="800">16A C</text>
+              <line class="w-R w-r-out" x1="162" y1="970" x2="215" y2="970" stroke="#dc2626" stroke-width="2"/>
+              <line class="w-N w-inv" x1="88" y1="982" x2="215" y2="982" stroke="#1e293b" stroke-width="1.6"/><circle cx="88" cy="982" r="2.5" fill="#1e293b"/>
+              <line x1="104" y1="992" x2="215" y2="992" stroke="#16a34a" stroke-width="1.5"/><circle cx="104" cy="992" r="2.5" fill="#16a34a"/>
+              <text x="188" y="965" text-anchor="middle" font-size="8.5" fill="#475569">2.5mm²</text>
+              <rect x="215" y="942" width="385" height="66" rx="4" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+              <text x="226" y="960" font-size="11" font-weight="800" fill="#991b1b">W04 | GF-P0 — Kitchen Essential (Inverter)</text>
+              <text x="226" y="976" font-size="9.8" fill="#334155">Refrigerator (6A/16A), RO Purifier, Kitchen Lights &amp; Chimney (450 W)</text>
+              <text x="226" y="992" font-size="9" fill="#64748b">Cable: 2×2.5 + 2.5E mm² Cu | Kitchen 10'0"×11'0"</text>
+            </g>
+
+            <!-- W05 -->
+            <g class="node-box" data-id="W05">
+              <line class="w-R w-r-out" x1="72" y1="1056" x2="118" y2="1056" stroke="#dc2626" stroke-width="2"/><circle cx="72" cy="1056" r="3" fill="#dc2626"/>
+              <use href="#sym-mcb" x="118" y="1056"/>
+              <text x="140" y="1042" text-anchor="middle" font-size="9.5" font-weight="800">10A B</text>
+              <line class="w-R w-r-out" x1="162" y1="1056" x2="215" y2="1056" stroke="#dc2626" stroke-width="2"/>
+              <line class="w-N w-inv" x1="88" y1="1068" x2="215" y2="1068" stroke="#1e293b" stroke-width="1.6"/><circle cx="88" cy="1068" r="2.5" fill="#1e293b"/>
+              <line x1="104" y1="1078" x2="215" y2="1078" stroke="#16a34a" stroke-width="1.5"/><circle cx="104" cy="1078" r="2.5" fill="#16a34a"/>
+              <text x="188" y="1051" text-anchor="middle" font-size="8.5" fill="#475569">1.5mm²</text>
+              <rect x="215" y="1028" width="385" height="66" rx="4" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+              <text x="226" y="1046" font-size="11" font-weight="800" fill="#5b21b6">W05 | FF-L1 — First Floor M.Bed, Dresser &amp; A.Toilet</text>
+              <text x="226" y="1062" font-size="9.8" fill="#334155">Lights, Fan, Work Table 6A, Bedside 6A, Mirror, Exh, Landing (450 W)</text>
+              <text x="226" y="1078" font-size="9" fill="#64748b">Cable: 2×1.5 + 1.5E mm² Cu | FF M.Bed 11'×16', Toilet 4'10.5"×10'</text>
+            </g>
+
+            <!-- W06 SPARE -->
+            <g class="node-box" data-id="W06">
+              <line x1="72" y1="1142" x2="118" y2="1142" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="72" cy="1142" r="3" fill="#94a3b8"/>
+              <use href="#sym-mcb" x="118" y="1142" opacity="0.45"/>
+              <text x="140" y="1128" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">SPARE</text>
+              <rect x="215" y="1114" width="385" height="66" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="226" y="1136" font-size="11" font-weight="800" fill="#475569">W06 | SPARE-1 — Reserved (Inverter-Backed)</text>
+              <text x="226" y="1154" font-size="9.8" fill="#64748b">Blanking Plate | Future CCTV / Security / Home Office</text>
+              <text x="226" y="1170" font-size="9" fill="#94a3b8">Fit 10A/16A MCB when required (keep ≤1.0 kW on INV1)</text>
+            </g>
+
+            <!-- ==================== BANK 2: SS2 SELECTOR + WAYS 07-12 ==================== -->
+            <line class="w-R w-r-out" x1="815" y1="498" x2="815" y2="578" stroke="#dc2626" stroke-width="2"/><circle cx="815" cy="498" r="3.5" fill="#dc2626"/>
+            <line class="w-grid w-Y" x1="875" y1="514" x2="875" y2="578" stroke="#d97706" stroke-width="2"/><circle cx="875" cy="514" r="3.5" fill="#d97706"/>
+            <line class="w-grid w-B" x1="935" y1="530" x2="935" y2="578" stroke="#2563eb" stroke-width="2"/><circle cx="935" cy="530" r="3.5" fill="#2563eb"/>
+
+            <g class="node-box" data-id="SS2">
+              <rect x="780" y="578" width="210" height="72" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+              <text x="885" y="596" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">SS2 SELECTOR (1P 40A)</text>
+              <circle cx="815" cy="610" r="3" fill="#dc2626"/><text x="802" y="613" font-size="8.5" font-weight="800" fill="#dc2626">R</text>
+              <circle cx="875" cy="610" r="3" fill="#d97706"/><text x="862" y="613" font-size="8.5" font-weight="800" fill="#d97706">Y</text>
+              <circle cx="935" cy="610" r="3" fill="#2563eb"/><text x="922" y="613" font-size="8.5" font-weight="800" fill="#2563eb">B</text>
+              <!-- Wiper connected to Y (default) -->
+              <line x1="875" y1="610" x2="875" y2="632" stroke="#d97706" stroke-width="2.4"/>
+              <circle cx="875" cy="632" r="3.5" fill="#0f172a"/>
+              <text x="955" y="636" font-size="9" font-weight="700" fill="#475569">R-0-Y-0-B</text>
+            </g>
+
+            <!-- Bank 2 Outgoing Live Busbar + N + PE drop rails -->
+            <polyline class="w-grid w-Y" points="875,650 875,668 652,668 652,1180" fill="none" stroke="#d97706" stroke-width="2.8"/>
+            <line class="w-N w-inv" x1="668" y1="546" x2="668" y2="1180" stroke="#1e293b" stroke-width="2"/><circle cx="668" cy="546" r="3" fill="#1e293b"/>
+            <line x1="684" y1="562" x2="684" y2="1180" stroke="#16a34a" stroke-width="1.8"/><circle cx="684" cy="562" r="3" fill="#16a34a"/>
+
+            <!-- W07 -->
+            <g class="node-box" data-id="W07">
+              <line class="w-grid w-Y" x1="652" y1="712" x2="698" y2="712" stroke="#d97706" stroke-width="2"/><circle cx="652" cy="712" r="3" fill="#d97706"/>
+              <use href="#sym-mcb" x="698" y="712"/>
+              <text x="720" y="698" text-anchor="middle" font-size="9.5" font-weight="800">16A C</text>
+              <line class="w-grid w-Y" x1="742" y1="712" x2="795" y2="712" stroke="#d97706" stroke-width="2"/>
+              <line class="w-N w-inv" x1="668" y1="724" x2="795" y2="724" stroke="#1e293b" stroke-width="1.6"/><circle cx="668" cy="724" r="2.5" fill="#1e293b"/>
+              <line x1="684" y1="734" x2="795" y2="734" stroke="#16a34a" stroke-width="1.5"/><circle cx="684" cy="734" r="2.5" fill="#16a34a"/>
+              <text x="768" y="707" text-anchor="middle" font-size="8.5" fill="#475569">2.5mm²</text>
+              <rect x="795" y="684" width="385" height="66" rx="4" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+              <text x="806" y="702" font-size="11" font-weight="800" fill="#92400e">W07 | GF-P1 — Kitchen Heavy Counter</text>
+              <text x="806" y="718" font-size="9.8" fill="#334155">2× 16A Sockets: Microwave / Oven / Mixer / Induction (2,000 W)</text>
+              <text x="806" y="734" font-size="9" fill="#64748b">Cable: 2×2.5 + 2.5E mm² Cu | Kitchen 10'0"×11'0"</text>
+            </g>
+
+            <!-- W08 -->
+            <g class="node-box" data-id="W08">
+              <line class="w-grid w-Y" x1="652" y1="798" x2="698" y2="798" stroke="#d97706" stroke-width="2"/><circle cx="652" cy="798" r="3" fill="#d97706"/>
+              <use href="#sym-mcb" x="698" y="798"/>
+              <text x="720" y="784" text-anchor="middle" font-size="9.5" font-weight="800">16A C</text>
+              <line class="w-grid w-Y" x1="742" y1="798" x2="795" y2="798" stroke="#d97706" stroke-width="2"/>
+              <line class="w-N w-inv" x1="668" y1="810" x2="795" y2="810" stroke="#1e293b" stroke-width="1.6"/><circle cx="668" cy="810" r="2.5" fill="#1e293b"/>
+              <line x1="684" y1="820" x2="795" y2="820" stroke="#16a34a" stroke-width="1.5"/><circle cx="684" cy="820" r="2.5" fill="#16a34a"/>
+              <text x="768" y="793" text-anchor="middle" font-size="8.5" fill="#475569">2.5mm²</text>
+              <rect x="795" y="770" width="385" height="66" rx="4" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+              <text x="806" y="788" font-size="11" font-weight="800" fill="#92400e">W08 | GF-P2 — Staircase Utility (W.M)</text>
+              <text x="806" y="804" font-size="9.8" fill="#334155">Dedicated 16A Socket for Washing Machine (1,500 W)</text>
+              <text x="806" y="820" font-size="9" fill="#64748b">Cable: 2×2.5 + 2.5E mm² Cu | Utility 3'-9"×3'-6"</text>
+            </g>
+
+            <!-- W09 -->
+            <g class="node-box" data-id="W09">
+              <line class="w-grid w-Y" x1="652" y1="884" x2="698" y2="884" stroke="#d97706" stroke-width="2"/><circle cx="652" cy="884" r="3" fill="#d97706"/>
+              <use href="#sym-mcb" x="698" y="884"/>
+              <text x="720" y="870" text-anchor="middle" font-size="9.5" font-weight="800">16A C</text>
+              <line class="w-grid w-Y" x1="742" y1="884" x2="795" y2="884" stroke="#d97706" stroke-width="2"/>
+              <line class="w-N w-inv" x1="668" y1="896" x2="795" y2="896" stroke="#1e293b" stroke-width="1.6"/><circle cx="668" cy="896" r="2.5" fill="#1e293b"/>
+              <line x1="684" y1="906" x2="795" y2="906" stroke="#16a34a" stroke-width="1.5"/><circle cx="684" cy="906" r="2.5" fill="#16a34a"/>
+              <text x="768" y="879" text-anchor="middle" font-size="8.5" fill="#475569">2.5mm²</text>
+              <rect x="795" y="856" width="385" height="66" rx="4" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+              <text x="806" y="874" font-size="11" font-weight="800" fill="#92400e">W09 | GF-P3 — GF A.Toilet Geyser</text>
+              <text x="806" y="890" font-size="9.8" fill="#334155">2 kW Water Heater via 20A Double-Pole (DP) Switch (2,000 W)</text>
+              <text x="806" y="906" font-size="9" fill="#64748b">Cable: 2×2.5 + 2.5E mm² Cu | A.Toilet 7'0"×6'6"</text>
+            </g>
+
+            <!-- W10 -->
+            <g class="node-box" data-id="W10">
+              <line class="w-grid w-Y" x1="652" y1="970" x2="698" y2="970" stroke="#d97706" stroke-width="2"/><circle cx="652" cy="970" r="3" fill="#d97706"/>
+              <use href="#sym-mcb" x="698" y="970"/>
+              <text x="720" y="956" text-anchor="middle" font-size="9.5" font-weight="800">16A C</text>
+              <line class="w-grid w-Y" x1="742" y1="970" x2="795" y2="970" stroke="#d97706" stroke-width="2"/>
+              <line class="w-N w-inv" x1="668" y1="982" x2="795" y2="982" stroke="#1e293b" stroke-width="1.6"/><circle cx="668" cy="982" r="2.5" fill="#1e293b"/>
+              <line x1="684" y1="992" x2="795" y2="992" stroke="#16a34a" stroke-width="1.5"/><circle cx="684" cy="992" r="2.5" fill="#16a34a"/>
+              <text x="768" y="965" text-anchor="middle" font-size="8.5" fill="#475569">2.5mm²</text>
+              <rect x="795" y="942" width="385" height="66" rx="4" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+              <text x="806" y="960" font-size="11" font-weight="800" fill="#92400e">W10 | GF-P4 — GF C.Toilet Geyser</text>
+              <text x="806" y="976" font-size="9.8" fill="#334155">2 kW Water Heater via 20A Double-Pole (DP) Switch (2,000 W)</text>
+              <text x="806" y="992" font-size="9" fill="#64748b">Cable: 2×2.5 + 2.5E mm² Cu | C.Toilet 7'0"×5'0"</text>
+            </g>
+
+            <!-- W11 -->
+            <g class="node-box" data-id="W11">
+              <line class="w-grid w-Y" x1="652" y1="1056" x2="698" y2="1056" stroke="#d97706" stroke-width="2"/><circle cx="652" cy="1056" r="3" fill="#d97706"/>
+              <use href="#sym-mcb" x="698" y="1056"/>
+              <text x="720" y="1042" text-anchor="middle" font-size="9.5" font-weight="800">20A C</text>
+              <line class="w-grid w-Y" x1="742" y1="1056" x2="795" y2="1056" stroke="#d97706" stroke-width="2"/>
+              <line class="w-N w-inv" x1="668" y1="1068" x2="795" y2="1068" stroke="#1e293b" stroke-width="1.6"/><circle cx="668" cy="1068" r="2.5" fill="#1e293b"/>
+              <line x1="684" y1="1078" x2="795" y2="1078" stroke="#16a34a" stroke-width="1.5"/><circle cx="684" cy="1078" r="2.5" fill="#16a34a"/>
+              <text x="768" y="1051" text-anchor="middle" font-size="8.5" fill="#475569">4.0mm²</text>
+              <rect x="795" y="1028" width="385" height="66" rx="4" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+              <text x="806" y="1046" font-size="11" font-weight="800" fill="#92400e">W11 | GF-AC1 — GF M.Bedroom Split AC</text>
+              <text x="806" y="1062" font-size="9.8" fill="#334155">1.5 TR Inverter Split AC via 20A/25A AC Starter (1,800 W)</text>
+              <text x="806" y="1078" font-size="9" fill="#64748b">Cable: 2×4.0 + 2.5E mm² Cu | M.Bedroom 11'0"×16'0"</text>
+            </g>
+
+            <!-- W12 -->
+            <g class="node-box" data-id="W12">
+              <line class="w-grid w-Y" x1="652" y1="1142" x2="698" y2="1142" stroke="#d97706" stroke-width="2"/><circle cx="652" cy="1142" r="3" fill="#d97706"/>
+              <use href="#sym-mcb" x="698" y="1142"/>
+              <text x="720" y="1128" text-anchor="middle" font-size="9.5" font-weight="800">20A C</text>
+              <line class="w-grid w-Y" x1="742" y1="1142" x2="795" y2="1142" stroke="#d97706" stroke-width="2"/>
+              <line class="w-N w-inv" x1="668" y1="1154" x2="795" y2="1154" stroke="#1e293b" stroke-width="1.6"/><circle cx="668" cy="1154" r="2.5" fill="#1e293b"/>
+              <line x1="684" y1="1164" x2="795" y2="1164" stroke="#16a34a" stroke-width="1.5"/><circle cx="684" cy="1164" r="2.5" fill="#16a34a"/>
+              <text x="768" y="1137" text-anchor="middle" font-size="8.5" fill="#475569">4.0mm²</text>
+              <rect x="795" y="1114" width="385" height="66" rx="4" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+              <text x="806" y="1132" font-size="11" font-weight="800" fill="#92400e">W12 | GF-AC2 — Bedroom 02 Split AC</text>
+              <text x="806" y="1148" font-size="9.8" fill="#334155">1.5 TR Inverter Split AC via 20A/25A AC Starter (1,800 W)</text>
+              <text x="806" y="1164" font-size="9" fill="#64748b">Cable: 2×4.0 + 2.5E mm² Cu | Bedroom 02 11'0"×11'0"</text>
+            </g>
+
+            <!-- ==================== BANK 3: SS3 SELECTOR + WAYS 13-16 ==================== -->
+            <line class="w-R w-r-out" x1="1415" y1="498" x2="1415" y2="578" stroke="#dc2626" stroke-width="2"/><circle cx="1415" cy="498" r="3.5" fill="#dc2626"/>
+            <line class="w-grid w-Y" x1="1475" y1="514" x2="1475" y2="578" stroke="#d97706" stroke-width="2"/><circle cx="1475" cy="514" r="3.5" fill="#d97706"/>
+            <line class="w-grid w-B" x1="1535" y1="530" x2="1535" y2="578" stroke="#2563eb" stroke-width="2"/><circle cx="1535" cy="530" r="3.5" fill="#2563eb"/>
+
+            <g class="node-box" data-id="SS3">
+              <rect x="1380" y="578" width="210" height="72" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="1485" y="596" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e40af">SS3 SELECTOR (1P 40A)</text>
+              <circle cx="1415" cy="610" r="3" fill="#dc2626"/><text x="1402" y="613" font-size="8.5" font-weight="800" fill="#dc2626">R</text>
+              <circle cx="1475" cy="610" r="3" fill="#d97706"/><text x="1462" y="613" font-size="8.5" font-weight="800" fill="#d97706">Y</text>
+              <circle cx="1535" cy="610" r="3" fill="#2563eb"/><text x="1522" y="613" font-size="8.5" font-weight="800" fill="#2563eb">B</text>
+              <!-- Wiper connected to B (default) -->
+              <line x1="1535" y1="610" x2="1475" y2="632" stroke="#2563eb" stroke-width="2.4"/>
+              <circle cx="1475" cy="632" r="3.5" fill="#0f172a"/>
+              <text x="1555" y="636" font-size="9" font-weight="700" fill="#475569">R-0-Y-0-B</text>
+            </g>
+
+            <!-- Bank 3 Outgoing Live Busbar + N + PE drop rails -->
+            <polyline class="w-grid w-B" points="1475,650 1475,668 1232,668 1232,1005" fill="none" stroke="#2563eb" stroke-width="2.8"/>
+            <line class="w-N w-inv" x1="1248" y1="546" x2="1248" y2="1005" stroke="#1e293b" stroke-width="2"/><circle cx="1248" cy="546" r="3" fill="#1e293b"/>
+            <line x1="1264" y1="562" x2="1264" y2="1005" stroke="#16a34a" stroke-width="1.8"/><circle cx="1264" cy="562" r="3" fill="#16a34a"/>
+
+            <!-- W13 -->
+            <g class="node-box" data-id="W13">
+              <line class="w-grid w-B" x1="1232" y1="712" x2="1278" y2="712" stroke="#2563eb" stroke-width="2"/><circle cx="1232" cy="712" r="3" fill="#2563eb"/>
+              <use href="#sym-mcb" x="1278" y="712"/>
+              <text x="1300" y="698" text-anchor="middle" font-size="9.5" font-weight="800">20A C</text>
+              <line class="w-grid w-B" x1="1322" y1="712" x2="1375" y2="712" stroke="#2563eb" stroke-width="2"/>
+              <line class="w-N w-inv" x1="1248" y1="724" x2="1375" y2="724" stroke="#1e293b" stroke-width="1.6"/><circle cx="1248" cy="724" r="2.5" fill="#1e293b"/>
+              <line x1="1264" y1="734" x2="1375" y2="734" stroke="#16a34a" stroke-width="1.5"/><circle cx="1264" cy="734" r="2.5" fill="#16a34a"/>
+              <text x="1348" y="707" text-anchor="middle" font-size="8.5" fill="#475569">4.0mm²</text>
+              <rect x="1375" y="684" width="425" height="66" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="1386" y="702" font-size="11" font-weight="800" fill="#5b21b6">W13 | FF-AC1 — First Floor M.Bedroom Split AC</text>
+              <text x="1386" y="718" font-size="9.8" fill="#334155">1.5 TR Inverter Split AC via 20A/25A AC Starter (1,800 W)</text>
+              <text x="1386" y="734" font-size="9" fill="#64748b">Cable: 2×4.0 + 2.5E mm² Cu | FF M.Bedroom 11'0"×16'0"</text>
+            </g>
+
+            <!-- W14 -->
+            <g class="node-box" data-id="W14">
+              <line class="w-grid w-B" x1="1232" y1="798" x2="1278" y2="798" stroke="#2563eb" stroke-width="2"/><circle cx="1232" cy="798" r="3" fill="#2563eb"/>
+              <use href="#sym-mcb" x="1278" y="798"/>
+              <text x="1300" y="784" text-anchor="middle" font-size="9.5" font-weight="800">16A C</text>
+              <line class="w-grid w-B" x1="1322" y1="798" x2="1375" y2="798" stroke="#2563eb" stroke-width="2"/>
+              <line class="w-N w-inv" x1="1248" y1="810" x2="1375" y2="810" stroke="#1e293b" stroke-width="1.6"/><circle cx="1248" cy="810" r="2.5" fill="#1e293b"/>
+              <line x1="1264" y1="820" x2="1375" y2="820" stroke="#16a34a" stroke-width="1.5"/><circle cx="1264" cy="820" r="2.5" fill="#16a34a"/>
+              <text x="1348" y="793" text-anchor="middle" font-size="8.5" fill="#475569">2.5mm²</text>
+              <rect x="1375" y="770" width="425" height="66" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="1386" y="788" font-size="11" font-weight="800" fill="#5b21b6">W14 | FF-P1 — First Floor A.Toilet Geyser</text>
+              <text x="1386" y="804" font-size="9.8" fill="#334155">2 kW Water Heater via 20A Double-Pole (DP) Switch (2,000 W)</text>
+              <text x="1386" y="820" font-size="9" fill="#64748b">Cable: 2×2.5 + 2.5E mm² Cu | FF A.Toilet 4'10.5"×10'0"</text>
+            </g>
+
+            <!-- W15 -->
+            <g class="node-box" data-id="W15">
+              <line class="w-grid w-B" x1="1232" y1="884" x2="1278" y2="884" stroke="#2563eb" stroke-width="2"/><circle cx="1232" cy="884" r="3" fill="#2563eb"/>
+              <use href="#sym-mcb" x="1278" y="884"/>
+              <text x="1300" y="870" text-anchor="middle" font-size="9.5" font-weight="800">16A C</text>
+              <line class="w-grid w-B" x1="1322" y1="884" x2="1375" y2="884" stroke="#2563eb" stroke-width="2"/>
+              <line class="w-N w-inv" x1="1248" y1="896" x2="1375" y2="896" stroke="#1e293b" stroke-width="1.6"/><circle cx="1248" cy="896" r="2.5" fill="#1e293b"/>
+              <line x1="1264" y1="906" x2="1375" y2="906" stroke="#16a34a" stroke-width="1.5"/><circle cx="1264" cy="906" r="2.5" fill="#16a34a"/>
+              <text x="1348" y="879" text-anchor="middle" font-size="8.5" fill="#475569">2.5mm²</text>
+              <rect x="1375" y="856" width="425" height="66" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="1386" y="874" font-size="11" font-weight="800" fill="#1e40af">W15 | EXT-TER — Porch, Gate, Pump &amp; Open Terraces</text>
+              <text x="1386" y="890" font-size="9.8" fill="#334155">Porch 16A, Gate/Back Yard LEDs, 1 HP Pump, Terrace IP65 (3,000 W)</text>
+              <text x="1386" y="906" font-size="9" fill="#64748b">Cable: 2×2.5 + 2.5E mm² Cu | Porch 12'-5"×20' &amp; Terraces</text>
+            </g>
+
+            <!-- W16 SPARE -->
+            <g class="node-box" data-id="W16">
+              <line x1="1232" y1="970" x2="1278" y2="970" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="1232" cy="970" r="3" fill="#94a3b8"/>
+              <use href="#sym-mcb" x="1278" y="970" opacity="0.45"/>
+              <text x="1300" y="956" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">SPARE</text>
+              <rect x="1375" y="942" width="425" height="66" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="1386" y="964" font-size="11" font-weight="800" fill="#475569">W16 | SPARE-2 — Reserved (Heavy / EV Charger)</text>
+              <text x="1386" y="982" font-size="9.8" fill="#64748b">Blanking Plate | Future 3.3 kW EV Charger or 2nd Floor</text>
+              <text x="1386" y="998" font-size="9" fill="#94a3b8">Fit 16A/20A/32A C-MCB + 4.0/6.0 mm² Cu when required</text>
+            </g>
+
+            <!-- ENGINEERING NOTES & CAD TITLE BLOCK IN BOTTOM RIGHT -->
+            <rect x="1232" y="1032" width="568" height="148" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="1246" y="1052" font-size="11" font-weight="800" fill="#0f172a">SLD DESIGN &amp; WIRING NOTES</text>
+            <text x="1246" y="1070" font-size="9.8" fill="#334155">1. Every selector (SS1–SS3) is wired to all 3 protected buses (R_inv', Y', B') via R-0-Y-0-B.</text>
+            <text x="1246" y="1086" font-size="9.8" fill="#334155">2. All 16 MCB neutrals terminate ONLY on N_RCBO downstream of 4P RCBO_MAIN.</text>
+            <text x="1246" y="1102" font-size="9.8" fill="#334155">3. Confirm N link* &amp; off-grid N-E bonding in Deye INV1 manual before commissioning.</text>
+            <text x="1246" y="1118" font-size="9.8" fill="#334155">4. Never connect R_grid to R_inv except through S1 Bypass (40A I-0-II).</text>
+            <text x="1246" y="1134" font-size="9.8" fill="#334155">5. Total Connected: 20.25 kW | Diversified Demand: 12.62 kW | Bank 1 Backup: 2.35 kW.</text>
+            <text x="1246" y="1150" font-size="9.8" fill="#14532d" font-weight="700">6. To be verified and installed by a licensed electrician per IE / TNPDCL rules.</text>
+
+            <!-- TITLE BLOCK -->
+            <rect x="1232" y="1192" width="568" height="114" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="1232" y1="1222" x2="1800" y2="1222" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="1232" y1="1250" x2="1800" y2="1250" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="1232" y1="1278" x2="1800" y2="1278" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="1520" y1="1222" x2="1520" y2="1306" stroke="#0f172a" stroke-width="1.2"/>
+            <text x="1516" y="1212" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">G+1 RESIDENCE — DETAILED ELECTRICAL SLD (SOLAR + 4P RCBO + 16-WAY DB)</text>
+            <text x="1244" y="1240" font-size="10.5" font-weight="700">Project: MA #79 (1,508 Sq.Ft.)</text>
+            <text x="1532" y="1240" font-size="10.5" font-weight="700">Client: Mr. S. Venkatesh</text>
+            <text x="1244" y="1268" font-size="10.5" font-weight="700">Location: Tirunelveli (TNPDCL)</text>
+            <text x="1532" y="1268" font-size="10.5" font-weight="700">Drawing No: SLR-MA79-R2</text>
+            <text x="1244" y="1296" font-size="10.5" font-weight="700">Scale: Not to Scale | Sheet 1 of 1</text>
+            <text x="1532" y="1296" font-size="10.5" font-weight="700">Date: 29-12-2026</text>
+
+          </svg>
+        </div>
+      </div>
+
+      <!-- INSPECTOR PANEL -->
+      <aside class="inspector" id="inspector">
+        <h2>
+          <span id="inspTitle">Click any component</span>
+          <span class="badge" id="inspBadge">IEC SLD</span>
+        </h2>
+        <p class="insp-desc" id="inspDesc">Click any outer device, 4P RCBO, 3-phase selector (`SS1–SS3`), or MCB way (`W01–W16`) to inspect its terminal wiring, cable size, and room load.</p>
+        <dl class="kv-list" id="inspKv">
+          <dt>DB Type</dt><dd>3-Phase Selector + 16-Way MCB</dd>
+          <dt>Incomer</dt><dd>Q1 (4P 63A) + 4P 63A 30mA RCBO</dd>
+          <dt>Bank 1 (SS1)</dt><dd>W01–W05 Active + W06 Spare</dd>
+          <dt>Bank 2 (SS2)</dt><dd>W07–W12 Active (Y')</dd>
+          <dt>Bank 3 (SS3)</dt><dd>W13–W15 Active + W16 Spare</dd>
+        </dl>
+        <div class="insp-note" id="inspNote">
+          <strong>Tip:</strong> Switch <strong>Sim Mode</strong> to <strong>Power Cut (Inverter)</strong> to verify that Ways 01–05 stay energized via `INV1` while `Y'` &amp; `B'` shed automatically.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: FLOOR PLAN LIGHTING, BLDC FANS & ELECTRICAL POINTS -->
+  <section class="view-panel" id="tab-floorplan">
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="lbl">LED Panels &amp; Task Lights</div>
+        <div class="val" style="color:#d97706">~455 W Total <span style="font-size:12px;font-weight:600;color:var(--muted)">(34 Fixtures)</span></div>
+        <div class="dtl">Slim 4000K/3000K LED Panels placed outside fan sweep to avoid strobe</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">BLDC Ceiling &amp; Wall Fans</div>
+        <div class="val" style="color:#0f766e">7 Nos. (~203 W) <span style="font-size:12px;font-weight:600;color:var(--muted)">@ 28–30W each</span></div>
+        <div class="dtl">Saves ~60% power vs 75W induction fans — ideal for Deye battery backup</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Exhaust Fans (Toilets &amp; Kitchen)</div>
+        <div class="val" style="color:#2563eb">4 Nos. (~90 W) <span style="font-size:12px;font-weight:600;color:var(--muted)">(150–200 mm)</span></div>
+        <div class="dtl">GF A.Toilet, GF C.Toilet, FF A.Toilet (20W) + Kitchen (30W / Chimney)</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Mounting Heights (AFF)</div>
+        <div class="val" style="color:#5b21b6">Standardized <span style="font-size:12px;font-weight:600;color:var(--muted)">(IS / NBC)</span></div>
+        <div class="dtl">SB: 4'-0" | Bedside: 2'-3" | Kitchen Slab: 3'-9" | Geyser: 6'-6" | AC: 7'-0"</div>
+      </div>
+    </div>
+
+    <div class="canvas-card" style="margin-bottom:18px;">
+      <div class="canvas-bar">
+        <div class="legend-inline">
+          <span class="leg-item"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;border:2px solid #b45309;"></span>LED Panel (W)</span>
+          <span class="leg-item"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ccfbf1;border:2px solid #0f766e;"></span>BLDC Fan (30W)</span>
+          <span class="leg-item"><span style="display:inline-block;width:12px;height:12px;background:#dbeafe;border:2px solid #2563eb;"></span>Exhaust Fan</span>
+          <span class="leg-item"><span style="display:inline-block;width:12px;height:12px;background:#fee2e2;border:2px solid #dc2626;"></span>16A / AC / Geyser</span>
+          <span class="leg-item"><span style="display:inline-block;width:12px;height:12px;background:#f3e8ff;border:2px solid #7c3aed;"></span>6A Socket / SB</span>
+        </div>
+        <div class="filter-row">
+          <label style="font-size:12px;font-weight:700;"><input type="checkbox" class="fp-layer" value="ly-led" checked> LED Panels</label>
+          <label style="font-size:12px;font-weight:700;"><input type="checkbox" class="fp-layer" value="ly-fan" checked> BLDC &amp; Exhaust</label>
+          <label style="font-size:12px;font-weight:700;"><input type="checkbox" class="fp-layer" value="ly-pwr" checked> Sockets, AC &amp; Geyser</label>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;padding:12px;background:#ffffff;">
+        <svg id="fpSvg" width="1440" height="820" viewBox="0 0 1440 820" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+          <!-- ==================== GROUND FLOOR PLAN (LEFT: x=20..700) ==================== -->
+          <rect x="20" y="15" width="675" height="790" fill="#f8fafc" stroke="#0f172a" stroke-width="2" rx="6"/>
+          <rect x="20" y="15" width="675" height="32" fill="#0f766e"/>
+          <text x="357" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">GROUND FLOOR ELECTRICAL LAYOUT (1,060 Sq.Ft.) — MA #79 GF</text>
+
+          <!-- Back Yard -->
+          <rect x="55" y="60" width="605" height="48" fill="#ecfdf5" stroke="#94a3b8" stroke-dasharray="4 3"/>
+          <text x="357" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">BACK YARD (5'-6" to 8'-3.5" Setback)</text>
+
+          <!-- Kitchen (10'0" x 11'0") -->
+          <rect x="125" y="110" width="195" height="195" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="222" y="130" text-anchor="middle" font-size="11.5" font-weight="800">KITCHEN (10'0"×11'0")</text>
+          <!-- Kitchen Counter L-shape -->
+          <rect x="127" y="112" width="38" height="145" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <rect x="165" y="112" width="105" height="34" fill="#f1f5f9" stroke="#cbd5e1"/>
+
+          <!-- Pooja (3'-9" x 5') -->
+          <rect x="245" y="218" width="75" height="87" fill="#fffbeb" stroke="#0f172a" stroke-width="1.8"/>
+          <text x="282" y="264" text-anchor="middle" font-size="10.5" font-weight="800">POOJA</text>
+          <text x="282" y="278" text-anchor="middle" font-size="9" fill="#475569">3'-9"×5'</text>
+
+          <!-- GF A.Toilet (7'0" x 6'6") -->
+          <rect x="320" y="110" width="125" height="110" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="382" y="130" text-anchor="middle" font-size="10.5" font-weight="800">A.TOILET</text>
+          <text x="382" y="144" text-anchor="middle" font-size="9" fill="#475569">7'0"×6'6"</text>
+
+          <!-- GF M.Bedroom (11'0" x 16'0") -->
+          <rect x="445" y="110" width="205" height="270" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="547" y="132" text-anchor="middle" font-size="11.5" font-weight="800">M.BEDROOM (11'×16')</text>
+          <!-- Bed -->
+          <rect x="548" y="195" width="96" height="105" fill="#f1f5f9" stroke="#94a3b8" rx="3"/>
+          <text x="596" y="250" text-anchor="middle" font-size="9.5" fill="#64748b">BED</text>
+          <!-- Working Table -->
+          <rect x="515" y="346" width="95" height="28" fill="#f1f5f9" stroke="#94a3b8"/>
+          <text x="562" y="364" text-anchor="middle" font-size="8.5" fill="#475569">Working Table</text>
+
+          <!-- Dining + Living (17'4.5" x 16'0") -->
+          <rect x="125" y="305" width="320" height="215" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="200" y="328" font-size="11" font-weight="800">DINING</text>
+          <rect x="215" y="307" width="85" height="18" fill="#e2e8f0" stroke="#94a3b8"/>
+          <text x="257" y="320" text-anchor="middle" font-size="8.5" font-weight="700">TV UNIT</text>
+          <text x="250" y="415" text-anchor="middle" font-size="12" font-weight="800">LIVING (17'4.5"×16'0")</text>
+
+          <!-- Staircase + W.M Utility -->
+          <rect x="445" y="380" width="205" height="115" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+          <text x="547" y="400" text-anchor="middle" font-size="10.5" font-weight="800">STAIRCASE (UP 01–13)</text>
+          <rect x="510" y="445" width="60" height="42" fill="#e0f2fe" stroke="#0284c7"/>
+          <text x="540" y="470" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">W.M</text>
+
+          <!-- GF C.Toilet (7'0" x 5'0") -->
+          <rect x="445" y="495" width="205" height="75" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="547" y="518" text-anchor="middle" font-size="10.5" font-weight="800">C.TOILET (7'0"×5'0")</text>
+
+          <!-- Bedroom 02 (11'0" x 11'0") -->
+          <rect x="445" y="570" width="205" height="165" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="547" y="590" text-anchor="middle" font-size="11" font-weight="800">BEDROOM 02 (11'×11')</text>
+          <rect x="548" y="618" width="96" height="85" fill="#f1f5f9" stroke="#94a3b8" rx="3"/>
+          <text x="596" y="664" text-anchor="middle" font-size="9.5" fill="#64748b">BED</text>
+
+          <!-- Verandah (5'0" x 4'0") -->
+          <rect x="345" y="520" width="100" height="90" fill="#fefce8" stroke="#0f172a" stroke-width="1.8"/>
+          <text x="395" y="562" text-anchor="middle" font-size="10" font-weight="800">VERANDAH</text>
+          <text x="395" y="576" text-anchor="middle" font-size="9" fill="#475569">5'0"×4'0" (MD1)</text>
+
+          <!-- Car, Bike Porch (12'-5" x 20') -->
+          <rect x="125" y="520" width="220" height="215" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+          <text x="235" y="625" text-anchor="middle" font-size="12" font-weight="800">CAR, BIKE PORCH</text>
+          <text x="235" y="642" text-anchor="middle" font-size="10" fill="#475569">12'-5" × 20'</text>
+
+          <!-- Main DB Location Callout -->
+          <rect x="352" y="524" width="86" height="22" rx="3" fill="#0f172a"/>
+          <text x="395" y="539" text-anchor="middle" font-size="9" font-weight="800" fill="#5eead4">MAIN 16-WAY DB</text>
+
+          <!-- GF LED PANELS LAYER -->
+          <g class="ly-led">
+            <!-- Living 4x 18W + Dining 15W -->
+            <circle cx="170" cy="375" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="170" y="393" text-anchor="middle" font-size="8.5" font-weight="800">18W</text>
+            <circle cx="325" cy="375" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="325" y="393" text-anchor="middle" font-size="8.5" font-weight="800">18W</text>
+            <circle cx="170" cy="475" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="170" y="493" text-anchor="middle" font-size="8.5" font-weight="800">18W</text>
+            <circle cx="325" cy="475" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="325" y="493" text-anchor="middle" font-size="8.5" font-weight="800">18W</text>
+            <circle cx="175" cy="332" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="195" y="335" font-size="8.5" font-weight="800">15W</text>
+            <!-- Kitchen 2x 18W + Strip -->
+            <circle cx="195" cy="170" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="195" y="188" text-anchor="middle" font-size="8.5" font-weight="800">18W</text>
+            <circle cx="195" cy="245" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="195" y="263" text-anchor="middle" font-size="8.5" font-weight="800">18W</text>
+            <!-- Pooja 9W -->
+            <circle cx="282" cy="240" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="282" y="255" text-anchor="middle" font-size="8" font-weight="800">9W</text>
+            <!-- GF A.Toilet 12W -->
+            <circle cx="382" cy="170" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="382" y="186" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <!-- GF M.Bedroom 4x 12W (corners outside fan sweep) -->
+            <circle cx="475" cy="160" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="475" y="176" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="620" cy="160" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="620" y="176" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="475" cy="325" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="475" y="341" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="620" cy="325" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="620" y="341" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <!-- Staircase 2x 9W -->
+            <circle cx="472" cy="435" r="6" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="472" y="451" text-anchor="middle" font-size="8" font-weight="800">9W</text>
+            <!-- C.Toilet 12W -->
+            <circle cx="515" cy="540" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="515" y="556" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <!-- Bed 02 4x 12W -->
+            <circle cx="472" cy="610" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="472" y="625" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="622" cy="610" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="622" y="625" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="472" cy="712" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="472" y="727" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="622" cy="712" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="622" y="727" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <!-- Verandah 12W + Porch 2x 15W -->
+            <circle cx="395" cy="595" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="395" y="608" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="235" cy="560" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="235" y="576" text-anchor="middle" font-size="8" font-weight="800">15W</text>
+            <circle cx="235" cy="690" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="235" y="706" text-anchor="middle" font-size="8" font-weight="800">15W</text>
+          </g>
+
+          <!-- GF BLDC FANS & EXHAUSTS LAYER -->
+          <g class="ly-fan">
+            <!-- Living 2x 30W BLDC + Dining 28W BLDC -->
+            <circle cx="247" cy="445" r="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="247" y="449" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f766e">BLDC</text>
+            <circle cx="375" cy="445" r="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="375" y="449" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f766e">BLDC</text>
+            <circle cx="247" cy="360" r="13" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="247" y="364" text-anchor="middle" font-size="8" font-weight="800" fill="#0f766e">28W</text>
+            <!-- GF M.Bed BLDC -->
+            <circle cx="547" cy="245" r="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="547" y="249" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f766e">BLDC</text>
+            <!-- Bed 02 BLDC -->
+            <circle cx="547" cy="660" r="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="547" y="664" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f766e">BLDC</text>
+            <!-- Kitchen Exhaust (rear wall) + Cabin Fan -->
+            <rect x="275" y="112" width="34" height="16" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="292" y="123" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e40af">EXH 30W</text>
+            <!-- GF A.Toilet Exhaust (rear wall) -->
+            <rect x="366" y="112" width="34" height="16" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="383" y="123" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e40af">EXH 20W</text>
+            <!-- GF C.Toilet Exhaust (right wall) -->
+            <rect x="612" y="524" width="34" height="16" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="629" y="535" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e40af">EXH 20W</text>
+          </g>
+
+          <!-- GF POWER, AC & GEYSER LAYER -->
+          <g class="ly-pwr">
+            <!-- Kitchen Fridge, RO, 2x16A -->
+            <rect x="130" y="268" width="44" height="16" fill="#f3e8ff" stroke="#7c3aed"/><text x="152" y="279" text-anchor="middle" font-size="7.5" font-weight="800">FRIDGE</text>
+            <rect x="172" y="148" width="44" height="15" fill="#fee2e2" stroke="#dc2626"/><text x="194" y="159" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">2×16A</text>
+            <!-- TV Unit 4x6A -->
+            <rect x="228" y="328" width="58" height="14" fill="#f3e8ff" stroke="#7c3aed"/><text x="257" y="338" text-anchor="middle" font-size="7.5" font-weight="800">TV 4×6A</text>
+            <!-- W.M 16A -->
+            <rect x="574" y="458" width="34" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="591" y="469" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">16A</text>
+            <!-- Geysers -->
+            <rect x="330" y="186" width="52" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="356" y="197" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">GEY 16A</text>
+            <rect x="454" y="542" width="52" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="480" y="553" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">GEY 16A</text>
+            <!-- ACs -->
+            <rect x="606" y="220" width="40" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="626" y="231" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">AC 20A</text>
+            <rect x="606" y="646" width="40" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="626" y="657" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">AC 20A</text>
+            <!-- Working Table 3x6A -->
+            <rect x="462" y="352" width="46" height="16" fill="#f3e8ff" stroke="#7c3aed"/><text x="485" y="363" text-anchor="middle" font-size="7.5" font-weight="800">3×6A</text>
+            <!-- Porch 16A EV/Washer -->
+            <rect x="132" y="580" width="54" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="159" y="591" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">EV/16A</text>
+          </g>
+
+          <!-- ==================== FIRST FLOOR PLAN (RIGHT: x=725..1420) ==================== -->
+          <rect x="725" y="15" width="695" height="790" fill="#f8fafc" stroke="#0f172a" stroke-width="2" rx="6"/>
+          <rect x="725" y="15" width="695" height="32" fill="#5b21b6"/>
+          <text x="1072" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">FIRST FLOOR ELECTRICAL LAYOUT (448 Sq.Ft. + OPEN TERRACES) — MA #79 FF</text>
+
+          <!-- Open Terrace West/Back (27'-9" x 12'-1.5") -->
+          <rect x="770" y="95" width="235" height="430" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <text x="887" y="220" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">OPEN TERRACE (WEST)</text>
+          <text x="887" y="238" text-anchor="middle" font-size="10" fill="#64748b">27'-9" × 12'-1.5"</text>
+          <rect x="805" y="265" width="165" height="90" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+          <text x="887" y="305" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9a3412">SOLAR PV ARRAY (PV1)</text>
+          <text x="887" y="322" text-anchor="middle" font-size="9" fill="#9a3412">DC Conduit to GF INV1</text>
+
+          <!-- FF A.Toilet (4'10.5" x 10'0") -->
+          <rect x="1005" y="95" width="105" height="190" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="1057" y="116" text-anchor="middle" font-size="10" font-weight="800">FF A.TOILET</text>
+          <text x="1057" y="130" text-anchor="middle" font-size="8.5" fill="#475569">4'10.5"×10'</text>
+
+          <!-- Dresser (3'-9" x 5'-3") -->
+          <rect x="1005" y="285" width="105" height="95" fill="#fefce8" stroke="#0f172a" stroke-width="2"/>
+          <text x="1057" y="330" text-anchor="middle" font-size="10" font-weight="800">DRESSER</text>
+          <text x="1057" y="344" text-anchor="middle" font-size="8.5" fill="#475569">3'-9"×5'-3"</text>
+
+          <!-- FF M.Bedroom (11'0" x 16'0") -->
+          <rect x="1110" y="95" width="235" height="285" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="1227" y="118" text-anchor="middle" font-size="11.5" font-weight="800">FF M.BEDROOM (11'×16')</text>
+          <rect x="1240" y="175" width="98" height="110" fill="#f1f5f9" stroke="#94a3b8" rx="3"/>
+          <text x="1289" y="232" text-anchor="middle" font-size="9.5" fill="#64748b">BED</text>
+          <rect x="1175" y="344" width="100" height="28" fill="#f1f5f9" stroke="#94a3b8"/>
+          <text x="1225" y="362" text-anchor="middle" font-size="8.5" fill="#475569">Working Table</text>
+
+          <!-- Staircase Landing (Down 23-09) -->
+          <rect x="1005" y="380" width="340" height="145" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+          <text x="1175" y="450" text-anchor="middle" font-size="11" font-weight="800">STAIRCASE LANDING (DOWN 23–09)</text>
+
+          <!-- Open Terrace SE (16' x 16'-4.5") -->
+          <rect x="1055" y="525" width="290" height="225" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <text x="1200" y="630" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">OPEN TERRACE (FRONT / SE)</text>
+          <text x="1200" y="648" text-anchor="middle" font-size="10" fill="#64748b">16' × 16'-4.5"</text>
+
+          <!-- FF LED PANELS LAYER -->
+          <g class="ly-led">
+            <circle cx="1145" cy="150" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1145" y="165" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="1310" cy="150" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1310" y="165" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="1145" cy="315" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1145" y="330" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="1310" cy="315" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1310" y="330" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="1057" cy="308" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1057" y="322" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="1057" cy="175" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1057" y="190" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <circle cx="1175" cy="410" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1175" y="425" text-anchor="middle" font-size="8" font-weight="800">12W</text>
+            <!-- Terrace IP65 Parapet LEDs -->
+            <circle cx="785" cy="115" r="6" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="808" y="119" font-size="8" font-weight="800">12W IP65</text>
+            <circle cx="785" cy="505" r="6" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="808" y="509" font-size="8" font-weight="800">12W IP65</text>
+            <circle cx="1325" cy="730" r="6" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="1295" y="734" text-anchor="end" font-size="8" font-weight="800">12W IP65</text>
+          </g>
+
+          <!-- FF BLDC & EXHAUST LAYER -->
+          <g class="ly-fan">
+            <circle cx="1227" cy="230" r="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="1227" y="234" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0f766e">BLDC</text>
+            <rect x="1008" y="145" width="34" height="16" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1025" y="156" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e40af">EXH 20W</text>
+          </g>
+
+          <!-- FF POWER, AC & GEYSER LAYER -->
+          <g class="ly-pwr">
+            <rect x="1298" y="200" width="42" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="1319" y="211" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">AC 20A</text>
+            <rect x="1032" y="235" width="52" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="1058" y="246" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">GEY 16A</text>
+            <rect x="1120" y="350" width="46" height="16" fill="#f3e8ff" stroke="#7c3aed"/><text x="1143" y="361" text-anchor="middle" font-size="7.5" font-weight="800">3×6A</text>
+            <rect x="780" y="425" width="60" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="810" y="436" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">IP65 16A</text>
+            <rect x="1068" y="715" width="60" height="16" fill="#fee2e2" stroke="#dc2626"/><text x="1098" y="726" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">IP65 16A</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <h3>Detailed Room-by-Room Lighting, BLDC Fan, Exhaust &amp; Socket Placement Schedule</h3>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Floor &amp; Room</th>
+              <th>SLD Way / MCB</th>
+              <th>LED Panels &amp; Task Lights (Optimal Placement)</th>
+              <th>BLDC / Exhaust Fans</th>
+              <th>Sockets, Switches &amp; Heavy Points (AFF Height)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>GF Living (17'4.5"×16') + Verandah</strong></td><td><span class="tag tag-r">W01 | 10A B</span></td><td>4× 18W Slim LED Panels (symmetrical grid) + 2× 6W Cove/Wall + 1× 12W Verandah + 1× 9W MD1</td><td>2× 30W BLDC Ceiling Fans (1200mm, min 24" from LEDs)</td><td>Main SB @ 4'-0" near MD1; 2× 6A Sofa-side @ 1'-6"; Bell push @ MD1</td></tr>
+            <tr><td><strong>GF Dining, TV Unit &amp; Pooja</strong></td><td><span class="tag tag-r">W01 | 10A B</span></td><td>1× 15W LED Panel + 1× 12W Dining Pendant + 1× 9W Warm (3000K) Pooja LED</td><td>1× 28W BLDC Ceiling Fan over Dining</td><td>TV Unit: 4× 6A (TV, STB, Soundbar, Wi-Fi ONT) @ 3'-6"; Pooja 1× 6A @ 2'-6"</td></tr>
+            <tr><td><strong>GF M.Bedroom (11'×16') + A.Toilet</strong></td><td><span class="tag tag-r">W02 | 10A B</span><br><span class="tag tag-y">W09, W11</span></td><td>4× 12W LED Panels (room corners outside fan sweep) + 2× 5W Bedside + 1× 9W Desk + 1× 12W IP44 Toilet + 7W Mirror</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, rear wall)</td><td>Bedside 2-way + 6A+USB @ 2'-3"; Work Table 3× 6A @ 2'-6"; AC 20A @ 7'-0"; Geyser 20A DP @ 6'-6"</td></tr>
+            <tr><td><strong>GF Bed 02 (11'×11') + C.Toilet + Stair</strong></td><td><span class="tag tag-r">W03 | 10A B</span><br><span class="tag tag-y">W10, W12</span></td><td>4× 12W LED Panels (corners) + 1× 5W Bedside + 1× 12W IP44 Toilet + 2× 9W Stair Bulkheads</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, right wall)</td><td>Bedside 2-way + 6A @ 2'-3"; AC 20A @ 7'-0"; Geyser 20A DP @ 6'-6"; Stair 2-way switches</td></tr>
+            <tr><td><strong>GF Kitchen (10'×11') + W.M Utility</strong></td><td><span class="tag tag-r">W04 | 16A C</span><br><span class="tag tag-y">W07, W08</span></td><td>2× 18W 4000K LED Panels (over sink &amp; prep) + 1× 10W Under-cabinet LED strip</td><td>1× 30W Exhaust (200mm, rear wall) + Chimney 6A/16A @ 6'-6"</td><td>Fridge 6A/16A @ 1'-6"; RO 6A @ 5'-0"; 2× 16A Countertop @ 3'-9"; W.M 16A IP44 @ 3'-6"</td></tr>
+            <tr><td><strong>FF M.Bedroom (11'×16') + Dresser + Toilet</strong></td><td><span class="tag tag-r">W05 | 10A B</span><br><span class="tag tag-b">W13, W14</span></td><td>4× 12W LED Panels (corners) + 2× 5W Bedside + 1× 12W Dresser + 10W Vanity + 1× 12W IP44 Toilet + 12W Landing</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, left wall)</td><td>Bedside 2-way + 6A+USB @ 2'-3"; Work Table 3× 6A @ 2'-6"; AC 20A @ 7'-0"; Geyser 20A DP @ 6'-6"</td></tr>
+            <tr><td><strong>Porch, Gate, Back Yard &amp; Open Terraces</strong></td><td><span class="tag tag-b">W15 | 16A C</span></td><td>2× 15W Porch Surface LED + 2× 20W Gate/Yard Flood + 3× 12W IP65 Terrace Parapet LEDs</td><td>—</td><td>Porch 16A IP65 EV/Washer @ 3'-6"; 1 HP Pump Starter; 2× Terrace IP65 16A @ 3'-0"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 16-WAY MCB & ROOM SCHEDULE -->
+  <section class="view-panel" id="tab-schedule">
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="lbl">Bank 1 — SS1 (W01–W05 + W06 Spare)</div>
+        <div class="val" style="color:var(--r)">2.35 kW <span style="font-size:13px;font-weight:600;color:var(--muted)">(1.88 kW Demand)</span></div>
+        <div class="dtl">5 Active + 1 Spare: GF+FF Lights, Fans, TV, Wi-Fi, Fridge, Work Tables</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Bank 2 — SS2 (W07–W12 | Y')</div>
+        <div class="val" style="color:var(--y)">11.10 kW <span style="font-size:13px;font-weight:600;color:var(--muted)">(6.66 kW Demand)</span></div>
+        <div class="dtl">6 Active Ways: Kitchen 16A, W.M, 2× GF Geysers, 2× GF Split ACs</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Bank 3 — SS3 (W13–W15 + W16 Spare)</div>
+        <div class="val" style="color:var(--b)">6.80 kW <span style="font-size:13px;font-weight:600;color:var(--muted)">(4.08 kW Demand)</span></div>
+        <div class="dtl">3 Active + 1 Spare: FF AC, FF Geyser, Porch/Pump/Terraces</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Total 16-Way DB Load</div>
+        <div class="val" style="color:var(--accent)">20.25 kW <span style="font-size:13px;font-weight:600;color:var(--muted)">(12.62 kW Demand)</span></div>
+        <div class="dtl">14 Active + 2 Spare Ways (W06 &amp; W16 Reserved)</div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <h3>16-Way MCB &amp; G+1 Room Schedule (MA #79)</h3>
+        <div class="filter-row">
+          <select id="fltFloor">
+            <option value="ALL">All Floors</option>
+            <option value="GF">Ground Floor (1,060 Sq.Ft.)</option>
+            <option value="FF">First Floor (448 Sq.Ft. + Terraces)</option>
+          </select>
+          <select id="fltGroup">
+            <option value="ALL">All Selector Banks</option>
+            <option value="1">Bank 1 — SS1 (R_inv' | W01–W06)</option>
+            <option value="2">Bank 2 — SS2 (Y' | W07–W12)</option>
+            <option value="3">Bank 3 — SS3 (B' | W13–W16)</option>
+          </select>
+          <input type="search" id="fltSearch" placeholder="Search way, room, appliance..." />
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="circuitTable">
+          <thead>
+            <tr>
+              <th>DB Way</th>
+              <th>Circuit ID</th>
+              <th>Floor</th>
+              <th>Bank / Phase</th>
+              <th>Room / Area (from Plan)</th>
+              <th>Connected Points &amp; Appliances</th>
+              <th>MCB</th>
+              <th>Cable (Cu)</th>
+              <th>Earth</th>
+              <th>Load (W)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SPECS & NOTES -->
+  <section class="view-panel" id="tab-specs">
+    <div class="table-card">
+      <div class="table-head">
+        <h3>Cable &amp; Protection Schedule (Copper, Indicative)</h3>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Segment</th><th>Conductor Size</th><th>Protection / Device</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>TNPDCL Supply, M1 Net Meter, Q1, R/Y/B/N Main Bars</td><td><strong>10 sq mm Cu</strong></td><td>Q1: 4P 63 A Isolator + SPD1 AC Type 2</td><td>3-Phase 415/230V service fuses upstream</td></tr>
+          <tr><td>Q2, Q3, S1 Bypass, R_inv Bus</td><td><strong>6 sq mm Cu</strong></td><td>Q2 &amp; Q3: 2P 40 A MCB | S1: 40 A I-0-II</td><td>Never connect meter R to R_inv except via S1</td></tr>
+          <tr><td>4P RCBO_MAIN &amp; DB Selector Feeders (SS1–SS3)</td><td><strong>6 sq mm Cu</strong></td><td>RCBO_MAIN: 4P 63 A, 30 mA (Type A)</td><td>Replaces 3× 2P 32A RCBOs; feeds common N_RCBO</td></tr>
+          <tr><td>Lighting &amp; Fan Circuits (W01–W03, W05)</td><td><strong>1.5 sq mm Cu</strong></td><td>10 A B-curve MCB</td><td>1.5 mm² PE earth wire</td></tr>
+          <tr><td>16 A Power, Kitchen, W.M, Geyser, Porch, Terrace (W04, W07–W10, W14–W15)</td><td><strong>2.5 sq mm Cu</strong></td><td>16 A C-curve MCB (+ 20A DP at Geysers)</td><td>2.5 mm² PE earth wire</td></tr>
+          <tr><td>Split AC Circuits (W11, W12, W13)</td><td><strong>4.0 sq mm Cu</strong></td><td>20 A C-curve MCB (+ 20A/25A AC starter)</td><td>2.5–4.0 mm² PE earth wire</td></tr>
+          <tr><td>Spare Ways (W06, W16)</td><td><strong>Future</strong></td><td>Blanking Plates</td><td>W06 (Inverter) &amp; W16 (EV/2nd Floor)</td></tr>
+          <tr><td>PV Strings (PV1 → Q4+SPD2 → INV1)</td><td><strong>4–6 sq mm Solar DC</strong></td><td>Q4 + SPD2 (≥ 600 V DC)</td><td>Separate conduit from AC; bond PV frames to E</td></tr>
+          <tr><td>Battery (BT1 → F1 → INV1)</td><td><strong>As per Deye Manual</strong></td><td>F1 DC Fuse/Isolator + BMS CAN</td><td>48V Li-ion; keep cable length short &amp; equal</td></tr>
+          <tr><td>Protective Earth (Main / DB)</td><td><strong>10 mm² main / 6 mm² min</strong></td><td>Earth Bar E &amp; Earth Electrode</td><td>All earth points bonded to E</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes-grid">
+      <div class="note-box">
+        <h3>4P RCBO + 3-Phase Selector 16-Way DB Notes</h3>
+        <ul>
+          <li><strong>4P RCBO Upgrade:</strong> Replaced <code>RCBO1–RCBO3 (3 × 2P 32A)</code> with one <strong><code>RCBO_MAIN</code> (4P 63 A, 30 mA, Type A)</strong> upstream of <code>SS1–SS3</code>.</li>
+          <li><strong>3-Phase Selector Wiring:</strong> Each selector (<code>SS1, SS2, SS3</code>) receives all three protected phases (<code>R_inv', Y', B'</code>) via 6 mm² Cu and outputs one selected phase to its MCB busbar bank.</li>
+          <li><strong>Neutral Rule:</strong> All 16 MCB way neutrals MUST land on the single protected neutral bar <code>N_RCBO</code> downstream of the 4P RCBO.</li>
+        </ul>
+      </div>
+      <div class="note-box">
+        <h3>Deye Inverter &amp; TNPDCL Installation Notes</h3>
+        <ul>
+          <li><strong>Off-Grid N-E Bonding:</strong> Confirm <code>N link*</code> and off-grid N-E bonding in the Deye <code>SUN-3.6K/5K-SG01/03LP1</code> manual so the 4P RCBO trips reliably during a power cut.</li>
+          <li><strong>Inverter Backup Limit:</strong> Bank 1 (<code>W01–W05</code>) connected load is 2.35 kW (~1.88 kW demand), safely within the 3.6 kW / 5 kW off-grid limit and 35 A grid limit on R.</li>
+          <li><strong>TNPDCL Net Metering:</strong> Do not enable grid export until TNPDCL bidirectional meter <code>M1</code> approval is completed.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const COMPONENTS = {
+  W1: { title: "W1 — TNPDCL Supply", badge: "Utility", desc: "3-Phase 415/230 V, 3P+N incoming utility supply with service fuses.", kv: { "Voltage": "415 V L-L / 230 V L-N", "Cable": "10 sq mm Cu", "Authority": "TNPDCL (Tirunelveli)" }, note: "Incoming service fuses belong to utility." },
+  M1: { title: "M1 — Net Meter", badge: "Metering", desc: "3-Phase bidirectional net meter for solar import/export.", kv: { "Type": "3-Phase Bidirectional", "Cable": "10 sq mm Cu", "CT": "CT1 on R phase" }, note: "TNPDCL approval required before enabling export." },
+  Q1: { title: "Q1 — Main Isolator", badge: "63 A 4P", desc: "Main 4-pole isolator disconnecting R, Y, B, and N from the house.", kv: { "Rating": "4P 63 A", "Cable": "10 sq mm Cu", "Location": "DB Incomer" }, note: "CT1 is mounted on R phase immediately downstream of Q1." },
+  SPD1: { title: "SPD1 — AC Surge Protector", badge: "Type 2", desc: "3P+N AC Type 2 Surge Protection Device.", kv: { "Type": "AC Type 2 (3P+N)", "Earth": "6-10 mm² Cu to E" }, note: "Keep lead lengths to Earth Bar E as short as possible." },
+  EARTH: { title: "E — Main Earth Bar", badge: "Earthing", desc: "Central equipotential earth bar connected to earth electrode(s).", kv: { "Main Lead": "10 sq mm Cu", "Branch Min": "6 sq mm Cu", "Bonded": "PV frames, DB, SPDs" }, note: "All earth symbols across GF, FF, and PV array bond here." },
+  PV1: { title: "PV1 — Solar PV Array", badge: "DC Source", desc: "Rooftop solar array mounted on Open Terrace.", kv: { "Cable": "4-6 sq mm Solar DC", "Protection": "Q4 + SPD2" }, note: "Verify Voc and Isc against Deye INV1 MPPT limits." },
+  Q4: { title: "Q4 + SPD2 — DC Isolator", badge: "≥600V DC", desc: "DC isolator and DC surge arrester between PV array and inverter.", kv: { "Rating": "600 V DC or more", "SPD": "DC Type 2" }, note: "Mount adjacent to inverter for safe DC isolation." },
+  BT1: { title: "BT1 — Li-ion Battery", badge: "48V + BMS", desc: "48 V class Lithium-ion battery bank with BMS CAN communication.", kv: { "Voltage": "48 V Class", "Comm": "BMS CAN to INV1" }, note: "Use battery cables sized per Deye manual." },
+  F1: { title: "F1 — DC Fuse / Isolator", badge: "Battery", desc: "High-current DC fuse/breaker protecting battery cables.", kv: { "Rating": "Per Deye Manual", "Poles": "2P DC" }, note: "Required for safe battery isolation during servicing." },
+  INV1: { title: "INV1 — Deye Hybrid Inverter", badge: "3.6K / 5K", desc: "Single-phase hybrid inverter (SUN-3.6K / 5K-SG01/03LP1) connected on R phase.", kv: { "Grid Port": "Via Q2 (2P 40A)", "Load Port": "Via Q3 (2P 40A)", "Backup Cap": "3.6 kW / 5 kW", "CT / BMS": "CT1 + BMS CAN" }, note: "Confirm N link* and off-grid N-E bonding with Deye manual." },
+  Q2: { title: "Q2 — Inverter Grid MCB", badge: "2P 40 A", desc: "Connects R_grid and N to INV1 GRID port.", kv: { "Rating": "2P 40 A", "Cable": "6 sq mm Cu" }, note: "Isolates inverter grid input for maintenance." },
+  Q3: { title: "Q3 — Inverter Load MCB", badge: "2P 40 A", desc: "Connects INV1 LOAD output to S1 Bypass (Position I) and N link*.", kv: { "Rating": "2P 40 A", "Cable": "6 sq mm Cu" }, note: "Feeds essential backed-up bus R_inv." },
+  S1: { title: "S1 — Manual Bypass Switch", badge: "40A I-0-II", desc: "Break-before-make changeover: Pos I = Inverter, Pos 0 = Off, Pos II = Grid Bypass.", kv: { "Rating": "40 A, I-0-II", "Cable": "6 sq mm Cu" }, note: "Never connect R_grid to R_inv except via S1." },
+  RCBO_MAIN: { title: "RCBO_MAIN — 4P RCBO", badge: "4P 63A 30mA", desc: "Replaces the three 2P 32A RCBOs with a single 4-pole 63A 30mA Type A RCBO protecting R_inv, Y, B, and N.", kv: { "Rating": "4P 63 A, 30 mA", "Type": "Type A (AC+DC pulse)", "Neutral": "Feeds N_RCBO bar" }, note: "ALL 16 MCB way neutrals must return to N_RCBO downstream of this device." },
+  SS1: { title: "SS1 — Bank 1 Selector", badge: "Ways 01–06", desc: "Wired to R_inv', Y', B' inputs (R-0-Y-0-B). Default set to R_inv' feeding Bank 1.", kv: { "Default": "R_inv' (Inverter)", "Ways": "01–05 Active + 06 Spare", "Load": "2.35 kW (1.88 kW dem)" }, note: "Keeps GF+FF lights, fans, TV, Wi-Fi & fridge on backup." },
+  SS2: { title: "SS2 — Bank 2 Selector", badge: "Ways 07–12", desc: "Wired to R_inv', Y', B' inputs (R-0-Y-0-B). Default set to Y' feeding Bank 2.", kv: { "Default": "Y' (Grid Y)", "Ways": "07–12 Active", "Load": "11.10 kW (6.66 kW dem)" }, note: "Feeds GF Kitchen 16A, W.M, 2× Geysers, 2× ACs." },
+  SS3: { title: "SS3 — Bank 3 Selector", badge: "Ways 13–16", desc: "Wired to R_inv', Y', B' inputs (R-0-Y-0-B). Default set to B' feeding Bank 3.", kv: { "Default": "B' (Grid B)", "Ways": "13–15 Active + 16 Spare", "Load": "6.80 kW (4.08 kW dem)" }, note: "Feeds FF AC, FF Geyser, Porch/Pump/Terraces." }
+};
+
+const CIRCUITS = [
+  { way:"WAY 01", id:"GF-L1", floor:"GF", grp:1, phase:"R_inv'", room:"Living (17'4.5\"×16'0\"), Dining, TV, Verandah & Pooja", pts:"Lights, Cove, 3× Fans, TV + Wi-Fi 6A, Verandah & MD1 Light, Pooja Light/6A", mcb:"10A B", cable:"1.5 mm²", pe:"1.5 mm²", w:650 },
+  { way:"WAY 02", id:"GF-L2", floor:"GF", grp:1, phase:"R_inv'", room:"GF M.Bedroom (11'0\"×16'0\") & A.Toilet (7'0\"×6'6\")", pts:"Lights, Fan, Working Table 6A, Bedside 6A + 2-Way, A.Toilet Light & Exhaust", mcb:"10A B", cable:"1.5 mm²", pe:"1.5 mm²", w:400 },
+  { way:"WAY 03", id:"GF-L3", floor:"GF", grp:1, phase:"R_inv'", room:"Bedroom 02 (11'0\"×11'0\"), C.Toilet (7'0\"×5'0\") & Stair", pts:"Lights, Fan, Bedside 6A, C.Toilet Light/Exhaust, Staircase (UP 01–13) 2-Way Lights", mcb:"10A B", cable:"1.5 mm²", pe:"1.5 mm²", w:400 },
+  { way:"WAY 04", id:"GF-P0", floor:"GF", grp:1, phase:"R_inv'", room:"Kitchen (10'0\"×11'0\") — Essential", pts:"Refrigerator (6A/16A), RO Water Purifier, Kitchen Lights & Chimney", mcb:"16A C", cable:"2.5 mm²", pe:"2.5 mm²", w:450 },
+  { way:"WAY 05", id:"FF-L1", floor:"FF", grp:1, phase:"R_inv'", room:"FF M.Bedroom (11'0\"×16'0\"), Dresser & A.Toilet (4'10.5\"×10'0\")", pts:"Lights, Fan, Working Table 6A, Bedside 6A, Dresser Mirror, Toilet Exh, Landing", mcb:"10A B", cable:"1.5 mm²", pe:"1.5 mm²", w:450 },
+  { way:"WAY 06", id:"SPARE-1", floor:"GF/FF", grp:1, phase:"R_inv'", room:"RESERVED — Future Inverter-Backed Load", pts:"Blanking plate (reserved for CCTV / Security / Home Office)", mcb:"Spare", cable:"—", pe:"—", w:0 },
+  { way:"WAY 07", id:"GF-P1", floor:"GF", grp:2, phase:"Y'", room:"Kitchen (10'0\"×11'0\") — Heavy Counter", pts:"2× 16A Sockets for Microwave / Oven / Mixer-Grinder / Induction", mcb:"16A C", cable:"2.5 mm²", pe:"2.5 mm²", w:2000 },
+  { way:"WAY 08", id:"GF-P2", floor:"GF", grp:2, phase:"Y'", room:"Staircase Utility — W.M (3'-9\"×3'-6\")", pts:"Dedicated 16A Weather-Protected Socket for Washing Machine", mcb:"16A C", cable:"2.5 mm²", pe:"2.5 mm²", w:1500 },
+  { way:"WAY 09", id:"GF-P3", floor:"GF", grp:2, phase:"Y'", room:"GF A.Toilet (7'0\"×6'6\") — Geyser", pts:"2 kW Storage Water Heater via 20A Double-Pole (DP) Switch", mcb:"16A C", cable:"2.5 mm²", pe:"2.5 mm²", w:2000 },
+  { way:"WAY 10", id:"GF-P4", floor:"GF", grp:2, phase:"Y'", room:"GF C.Toilet (7'0\"×5'0\") — Geyser", pts:"2 kW Storage Water Heater via 20A Double-Pole (DP) Switch", mcb:"16A C", cable:"2.5 mm²", pe:"2.5 mm²", w:2000 },
+  { way:"WAY 11", id:"GF-AC1", floor:"GF", grp:2, phase:"Y'", room:"GF M.Bedroom (11'0\"×16'0\") — Split AC", pts:"1.5 TR Inverter Split AC via 20A/25A Metal-Clad AC Starter", mcb:"20A C", cable:"4.0 mm²", pe:"2.5 mm²", w:1800 },
+  { way:"WAY 12", id:"GF-AC2", floor:"GF", grp:2, phase:"Y'", room:"Bedroom 02 (11'0\"×11'0\") — Split AC", pts:"1.5 TR Inverter Split AC via 20A/25A Metal-Clad AC Starter", mcb:"20A C", cable:"4.0 mm²", pe:"2.5 mm²", w:1800 },
+  { way:"WAY 13", id:"FF-AC1", floor:"FF", grp:3, phase:"B'", room:"FF M.Bedroom (11'0\"×16'0\") — Split AC", pts:"1.5 TR Inverter Split AC via 20A/25A Metal-Clad AC Starter", mcb:"20A C", cable:"4.0 mm²", pe:"2.5 mm²", w:1800 },
+  { way:"WAY 14", id:"FF-P1", floor:"FF", grp:3, phase:"B'", room:"FF A.Toilet (4'10.5\"×10'0\") — Geyser", pts:"2 kW Storage Water Heater via 20A Double-Pole (DP) Switch", mcb:"16A C", cable:"2.5 mm²", pe:"2.5 mm²", w:2000 },
+  { way:"WAY 15", id:"EXT-TER", floor:"GF/FF", grp:3, phase:"B'", room:"Porch (12'-5\"×20'), Gate, Pump & Open Terraces", pts:"Porch 16A, Gate/Back Yard LEDs, 1 HP Pump, Terrace IP65 16A & Parapet LEDs", mcb:"16A C", cable:"2.5 mm²", pe:"2.5 mm²", w:3000 },
+  { way:"WAY 16", id:"SPARE-2", floor:"GF/FF", grp:3, phase:"B'", room:"RESERVED — Future Heavy / EV Charger", pts:"Blanking plate (reserved for 3.3kW EV Charger or 2nd Floor Expansion)", mcb:"Spare", cable:"—", pe:"—", w:0 }
+];
+
+CIRCUITS.forEach(c => {
+  const key = "W" + c.way.split(" ")[1];
+  COMPONENTS[key] = {
+    title: `${c.way} (${c.id}) — ${c.mcb} MCB`,
+    badge: `${c.floor} | Bank ${c.grp}`,
+    desc: c.pts,
+    kv: { "Room": c.room, "Bank / Phase": `SS${c.grp} (${c.phase})`, "MCB": c.mcb, "Cable": c.cable, "Earth": c.pe, "Load": `${c.w} W` },
+    note: c.grp === 1 ? "Inverter-backed via SS1 (stays ON during power cuts)." : "Grid-only heavy circuit (shed during power cut to protect inverter)."
+  };
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    document.getElementById("sldControls").style.display = btn.dataset.tab === "sld" ? "flex" : "none";
+  });
+});
+
+document.querySelectorAll(".node-box").forEach(node => {
+  node.addEventListener("click", () => {
+    document.querySelectorAll(".node-box").forEach(n => n.classList.remove("selected"));
+    node.classList.add("selected");
+    const info = COMPONENTS[node.dataset.id];
+    if (!info) return;
+    document.getElementById("inspTitle").textContent = info.title;
+    document.getElementById("inspBadge").textContent = info.badge;
+    document.getElementById("inspDesc").textContent = info.desc;
+    document.getElementById("inspKv").innerHTML = Object.entries(info.kv).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    document.getElementById("inspNote").innerHTML = `<strong>Engineering Note:</strong> ${info.note}`;
+  });
+});
+
+let curMode = "grid";
+let curPhase = "all";
+
+function applyVisualState() {
+  const allWires = document.querySelectorAll("#sldSvg line, #sldSvg polyline");
+  allWires.forEach(w => { w.classList.remove("wire-dim", "wire-pulse"); });
+
+  if (curMode === "backup") {
+    document.querySelectorAll(".w-grid").forEach(w => w.classList.add("wire-dim"));
+    document.querySelectorAll(".w-inv, .w-r-out").forEach(w => w.classList.add("wire-pulse"));
+    document.getElementById("modeBanner").textContent = "Mode: POWER CUT — Bank 2 & 3 OFF | PV1/BT1 → INV1 → Q3 → S1(I) → RCBO_MAIN → SS1 → W01–W05 ON";
+    document.getElementById("modeBanner").style.color = "#b45309";
+  } else if (curMode === "bypass") {
+    document.querySelectorAll(".w-inv").forEach(w => w.classList.add("wire-dim"));
+    document.querySelectorAll(".w-grid, .w-r-out").forEach(w => w.classList.add("wire-pulse"));
+    document.getElementById("modeBanner").textContent = "Mode: BYPASS (S1 = II) — Inverter Isolated | Grid R feeds Bank 1 directly";
+    document.getElementById("modeBanner").style.color = "#2563eb";
+  } else {
+    document.getElementById("modeBanner").textContent = "Mode: Grid Normal (All 3 Phases + Solar Hybrid Active)";
+    document.getElementById("modeBanner").style.color = "#0f766e";
+  }
+
+  if (curPhase !== "all") {
+    allWires.forEach(w => {
+      if (!w.classList.contains("w-" + curPhase) && !w.classList.contains("w-N")) {
+        w.classList.add("wire-dim");
+      }
+    });
+  }
+}
+
+document.querySelectorAll("[data-mode]").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("[data-mode]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    curMode = b.dataset.mode;
+    applyVisualState();
+  });
+});
+
+document.querySelectorAll("[data-phase]").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("[data-phase]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    curPhase = b.dataset.phase;
+    applyVisualState();
+  });
+});
+
+let zoom = 1;
+const svg = document.getElementById("sldSvg");
+const vp = document.getElementById("svgViewport");
+function setZoom(z) {
+  zoom = Math.max(0.35, Math.min(2.2, z));
+  svg.style.transform = `scale(${zoom})`;
+  document.getElementById("zoomPct").textContent = Math.round(zoom * 100) + "%";
+}
+document.getElementById("zoomIn").onclick = () => setZoom(zoom + 0.15);
+document.getElementById("zoomOut").onclick = () => setZoom(zoom - 0.15);
+document.getElementById("zoomReset").onclick = () => setZoom(Math.min(1, (vp.clientWidth - 20) / 1860));
+setZoom(Math.min(1, (vp.clientWidth - 20) / 1860));
+
+let isDown = false, startX, startY, scrollL, scrollT;
+vp.addEventListener("mousedown", e => {
+  if (e.target.closest(".node-box")) return;
+  isDown = true; startX = e.pageX - vp.offsetLeft; startY = e.pageY - vp.offsetTop;
+  scrollL = vp.scrollLeft; scrollT = vp.scrollTop;
+});
+window.addEventListener("mouseup", () => isDown = false);
+vp.addEventListener("mousemove", e => {
+  if (!isDown) return;
+  e.preventDefault();
+  vp.scrollLeft = scrollL - (e.pageX - vp.offsetLeft - startX);
+  vp.scrollTop = scrollT - (e.pageY - vp.offsetTop - startY);
+});
+
+function renderTable() {
+  const fltF = document.getElementById("fltFloor").value;
+  const fltG = document.getElementById("fltGroup").value;
+  const q = document.getElementById("fltSearch").value.toLowerCase();
+  const tbody = document.querySelector("#circuitTable tbody");
+  const rows = CIRCUITS.filter(c =>
+    (fltF === "ALL" || c.floor === fltF) &&
+    (fltG === "ALL" || String(c.grp) === fltG) &&
+    (!q || `${c.way} ${c.id} ${c.room} ${c.pts} ${c.mcb}`.toLowerCase().includes(q))
+  );
+  tbody.innerHTML = rows.map(c => {
+    const pTag = c.grp === 1 ? "tag-r" : c.grp === 2 ? "tag-y" : "tag-b";
+    const fTag = c.floor === "GF" ? "tag-gf" : "tag-ff";
+    return `<tr>
+      <td><strong>${c.way}</strong></td>
+      <td><strong>${c.id}</strong></td>
+      <td><span class="tag ${fTag}">${c.floor}</span></td>
+      <td><span class="tag ${pTag}">SS${c.grp} (${c.phase})</span></td>
+      <td>${c.room}</td>
+      <td>${c.pts}</td>
+      <td><strong>${c.mcb}</strong></td>
+      <td>${c.cable}</td>
+      <td>${c.pe}</td>
+      <td><strong>${c.w} W</strong></td>
+    </tr>`;
+  }).join("");
+}
+["fltFloor", "fltGroup"].forEach(id => document.getElementById(id).addEventListener("change", renderTable));
+document.getElementById("fltSearch").addEventListener("input", renderTable);
+document.querySelectorAll(".fp-layer").forEach(cb => {
+  cb.addEventListener("change", () => {
+    document.querySelectorAll("." + cb.value).forEach(el => {
+      el.style.display = cb.checked ? "inline" : "none";
+    });
+  });
+});
+
+renderTable();
+</script>
+</body>
+</html>
