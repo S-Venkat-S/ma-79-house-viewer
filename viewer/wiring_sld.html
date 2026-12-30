@@ -1445,9 +1445,7 @@
               <th>Room / Zone</th>
               <th>6A Sw</th>
               <th>2-Way Sw</th>
-              <th>Reg</th>
-              <th>6A Skt</th>
-              <th>USB</th>
+              <th>6A Skt (incl. Charger)</th>
               <th>16A Skt</th>
               <th>20A DP</th>
               <th>LEDs</th>
@@ -1672,53 +1670,51 @@ document.querySelectorAll(".fp-layer").forEach(cb => {
 renderTable();
 
 const BOQ_ROOMS = [
-  { room:"GF Living + TV + Verandah + HA/CCTV", sw1:12, sw2:0, reg:2, skt6:13, usb:2, skt16:1, dp20:0, led:8, fan:2, exh:0, lan:3, boxes:"1×8M, 2×6M, 3×3M, 1×2M" },
-  { room:"GF Dining + Washbasin + Pooja",      sw1:6,  sw2:0, reg:1, skt6:5,  usb:0, skt16:1, dp20:0, led:4, fan:1, exh:0, lan:0, boxes:"1×6M, 2×4M, 1×2M" },
-  { room:"GF Kitchen + Island + W.M Utility",  sw1:10, sw2:0, reg:0, skt6:5,  usb:0, skt16:7, dp20:0, led:3, fan:0, exh:1, lan:0, boxes:"1×6M, 4×4M, 3×2M" },
-  { room:"GF Master Bedroom + A.Toilet",       sw1:10, sw2:4, reg:1, skt6:9,  usb:2, skt16:0, dp20:2, led:9, fan:1, exh:1, lan:1, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
-  { room:"GF Studio Room (Bed 02) + C.Toilet + Stair", sw1:11, sw2:6, reg:1, skt6:12, usb:2, skt16:1, dp20:2, led:10, fan:1, exh:1, lan:2, boxes:"2×8M, 2×6M, 2×4M, 3×2M" },
-  { room:"FF Master Bedroom + Dresser + A.Toilet",     sw1:10, sw2:4, reg:1, skt6:10, usb:2, skt16:0, dp20:2, led:10, fan:1, exh:1, lan:1, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
-  { room:"FF Open Terrace Cinema + Roof + Porch/Site", sw1:7,  sw2:0, reg:0, skt6:3,  usb:0, skt16:6, dp20:2, led:7,  fan:0, exh:0, lan:1, boxes:"5×IP65, 2×2M, 1×Starter" }
+  { room:"GF Living + TV + Verandah + HA/CCTV", sw1:12, sw2:0, skt6:15, skt16:1, dp20:0, led:8, fan:2, exh:0, lan:3, boxes:"1×8M, 2×6M, 3×3M, 1×2M" },
+  { room:"GF Dining + Washbasin + Pooja",      sw1:6,  sw2:0, skt6:5,  skt16:1, dp20:0, led:4, fan:1, exh:0, lan:0, boxes:"1×6M, 2×4M, 1×2M" },
+  { room:"GF Kitchen + Island + W.M Utility",  sw1:10, sw2:0, skt6:5,  skt16:7, dp20:0, led:3, fan:0, exh:1, lan:0, boxes:"1×6M, 4×4M, 3×2M" },
+  { room:"GF Master Bedroom + A.Toilet",       sw1:10, sw2:4, skt6:11, skt16:0, dp20:2, led:9, fan:1, exh:1, lan:1, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
+  { room:"GF Studio Room (Bed 02) + C.Toilet + Stair", sw1:11, sw2:6, skt6:14, skt16:1, dp20:2, led:10, fan:1, exh:1, lan:2, boxes:"2×8M, 2×6M, 2×4M, 3×2M" },
+  { room:"FF Master Bedroom + Dresser + A.Toilet",     sw1:10, sw2:4, skt6:12, skt16:0, dp20:2, led:10, fan:1, exh:1, lan:1, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
+  { room:"FF Open Terrace Cinema + Roof + Porch/Site", sw1:7,  sw2:0, skt6:3,  skt16:6, dp20:2, led:7,  fan:0, exh:0, lan:1, boxes:"5×IP65, 2×2M, 1×Starter" }
 ];
 
 function renderBoq() {
-  const sum = { sw1:0, sw2:0, reg:0, skt6:0, usb:0, skt16:0, dp20:0, led:0, fan:0, exh:0, lan:0 };
+  const sum = { sw1:0, sw2:0, skt6:0, skt16:0, dp20:0, led:0, fan:0, exh:0, lan:0 };
   const roomTbody = document.querySelector("#boqRoomTable tbody");
   roomTbody.innerHTML = BOQ_ROOMS.map(r => {
     for (const k of Object.keys(sum)) sum[k] += r[k];
     return `<tr>
       <td><strong>${r.room}</strong></td>
-      <td>${r.sw1}</td><td>${r.sw2}</td><td>${r.reg}</td>
-      <td><strong>${r.skt6}</strong></td><td>${r.usb}</td>
+      <td>${r.sw1}</td><td>${r.sw2}</td>
+      <td><strong>${r.skt6}</strong></td>
       <td><strong>${r.skt16}</strong></td><td>${r.dp20}</td>
       <td>${r.led}</td><td>${r.fan} / ${r.exh}</td><td>${r.lan}</td>
       <td>${r.boxes}</td>
     </tr>`;
   }).join("") + `<tr style="background:#f1f5f9;font-weight:800;">
     <td>TOTAL (G+1 + Site)</td>
-    <td>${sum.sw1}</td><td>${sum.sw2}</td><td>${sum.reg}</td>
-    <td>${sum.skt6}</td><td>${sum.usb}</td>
+    <td>${sum.sw1}</td><td>${sum.sw2}</td>
+    <td>${sum.skt6}</td>
     <td>${sum.skt16}</td><td>${sum.dp20}</td>
     <td>${sum.led}</td><td>${sum.fan} / ${sum.exh}</td><td>${sum.lan}</td>
-    <td>~42 Modular + 5 IP65</td>
+    <td>~35 Modular + 5 IP65</td>
   </tr>`;
 
-  const totalSockets = sum.skt6 + sum.skt16 + sum.usb;
+  const totalSockets = sum.skt6 + sum.skt16;
   document.getElementById("boqSummary").innerHTML = `
-    <div class="stat-card"><div class="lbl">Total Plug Sockets (6A+16A+USB)</div><div class="val" style="color:var(--accent)">${totalSockets}</div><div class="dtl">${sum.skt6}× 6A + ${sum.skt16}× 16A + ${sum.usb}× USB</div></div>
-    <div class="stat-card"><div class="lbl">Switches &amp; Regulators</div><div class="val" style="color:var(--b)">${sum.sw1 + sum.sw2 + sum.dp20 + sum.reg}</div><div class="dtl">${sum.sw1}× 1-Way + ${sum.sw2}× 2-Way + ${sum.dp20}× 20A DP + ${sum.reg}× Reg</div></div>
+    <div class="stat-card"><div class="lbl">Total Plug Sockets (6A + 16A)</div><div class="val" style="color:var(--accent)">${totalSockets}</div><div class="dtl">${sum.skt6}× 6A (incl. external GaN chargers) + ${sum.skt16}× 16A</div></div>
+    <div class="stat-card"><div class="lbl">Switches (No BLDC Regulators)</div><div class="val" style="color:var(--b)">${sum.sw1 + sum.sw2 + sum.dp20}</div><div class="dtl">${sum.sw1}× 1-Way + ${sum.sw2}× 2-Way + ${sum.dp20}× 20A DP</div></div>
     <div class="stat-card"><div class="lbl">Lights, BLDC &amp; Exhausts</div><div class="val" style="color:var(--y)">${sum.led + sum.fan + sum.exh}</div><div class="dtl">${sum.led}× LED + ${sum.fan}× BLDC Fans + ${sum.exh}× Exhaust</div></div>
     <div class="stat-card"><div class="lbl">Data / Cat6 LAN Drops</div><div class="val" style="color:var(--sig)">${sum.lan}</div><div class="dtl">TV, HA/Router, Studio PC/3D, Bedrooms, Terrace</div></div>
   `;
 
   const addSpare = (n, pct = 0.05) => Math.ceil(n * (1 + pct));
   const items = [
-    ["Switches", "6A/10A 1-Way Modular Switch", "Polycarbonate, 240V AC", sum.sw1, addSpare(sum.sw1), "Nos"],
-    ["Switches", "6A/10A 2-Way Modular Switch", "Bedside & Staircase 2-way control", sum.sw2, addSpare(sum.sw2), "Nos"],
-    ["Switches", "Step Fan Regulator (2M)", "Hum-free 5-step electronic", sum.reg, sum.reg, "Nos"],
+    ["Switches", "6A/10A 1-Way Modular Switch", "Polycarbonate, 240V AC (incl. direct BLDC fan power)", sum.sw1, addSpare(sum.sw1), "Nos"],
+    ["Switches", "6A/10A 2-Way Modular Switch", "Bedside & Staircase 2-way control (incl. BLDC hard off)", sum.sw2, addSpare(sum.sw2), "Nos"],
     ["Switches", "Bell Push Switch w/ Indicator", "Main Door MD1 / Porch", 1, 1, "Nos"],
-    ["Sockets", "6A 3-Pin Modular Socket (Shuttered)", "TV, Bedside, Studio PC, HA/CCTV, Dining", sum.skt6, addSpare(sum.skt6), "Nos"],
-    ["Sockets", "Dual USB-A + USB-C Charging Module (1M/2M)", "20W+ PD beside Beds & L-Sofa", sum.usb, sum.usb, "Nos"],
+    ["Sockets", "6A 3-Pin Modular Socket (Shuttered)", "TV, Bedside, L-Sofa, Studio PC, HA/CCTV, Dining (for external GaN chargers)", sum.skt6, addSpare(sum.skt6), "Nos"],
     ["Sockets", "16A 3-Pin Power Socket w/ 16A Switch", "Fridge, Dishwasher, Mixi, Grinder, WM, Island, Terrace", sum.skt16, addSpare(sum.skt16), "Nos"],
     ["Heavy", "20A/25A Double-Pole (DP) Switch w/ Indicator", "3× Split ACs, 3× Geysers, Bore/Pump Starters", sum.dp20, sum.dp20, "Nos"],
     ["Outdoor", "IP65 Weatherproof Enclosure + 6A/16A Socket", "Terrace Cinema Pergola, SE Terrace, Porch EV", 5, 5, "Nos"],
@@ -1764,19 +1760,19 @@ function renderBoq() {
   };
 
   const SB_DETAILS = [
-    ["SB1", "GF Living", "Main Door MD1 latch-side wall", "4'-0\"", "8M", "Verandah, MD1, 4× Living LEDs, Cove, 2× BLDC Fans + Regs, 1× 6A", "First wall touched on entry; clears 2' fixed glass panel"],
+    ["SB1", "GF Living", "Main Door MD1 latch-side wall", "4'-0\"", "8M", "Verandah, MD1, 4× Living LEDs, Cove, 2× BLDC Fan Switches (no reg), 1× 6A", "First wall touched on entry; clears 2' fixed glass panel"],
     ["SB3", "GF Living / Stair", "HA / CCTV / ROG Router Cabinet", "6'-6\"", "6M", "4× 6A UPS Sockets (Mini-PC, PoE NVR, Fiber ONT, ROG Router) + 2× Cat6", "High-mounted tamper-free UPS hub; feeds HA Wall Display above MD1"],
-    ["SB4", "GF Dining / Pooja", "Dining–Pooja partition wall", "4'-0\"", "6M", "Dining LED, Pendant, BLDC Fan + Reg, Washbasin Mirror, Pooja LED + 6A", "Central to Dining, Washbasin & Pooja without walking back to MD1"],
+    ["SB4", "GF Dining / Pooja", "Dining–Pooja partition wall", "4'-0\"", "6M", "Dining LED, Pendant, BLDC Fan Switch (no reg), Washbasin Mirror, Pooja LED + 6A", "Central to Dining, Washbasin & Pooja without walking back to MD1"],
     ["SB5", "GF Kitchen", "Kitchen–Dining dry entry wall", "4'-0\"", "6M", "2× Kitchen LEDs, Strip, 200mm Exhaust, Chimney, RO Purifier isolation", "Dry entry side away from sink/hob splash zone"],
-    ["SB6", "GF M.Bedroom", "Spine Door latch-side wall", "4'-0\"", "8M", "2-Way LEDs & BLDC Fan + Reg, Wardrobe/Study LEDs, AC pilot, 1× 6A", "Immediate reach on entry"],
-    ["SB7L / SB7R", "GF M.Bedroom", "Left & Right of King Bed", "2'-3\"", "2× 4M", "2-Way Fan & Light off, Bedside lamp, 6A + USB-A/C each side", "Just above 2'-0\" bedside tables for both sleepers"],
-    ["SB8", "GF Studio (Bed 02)", "South Door latch-side wall", "4'-0\"", "8M", "4× Studio LEDs, 2-Way BLDC Fan + Reg, Stair 2-Way, AC pilot, 1× 6A", "Immediate reach on entry"],
-    ["SB9L / SB9R", "GF Studio (Bed 02)", "Left & Right of Double Bed", "2'-3\"", "2× 4M", "2-Way Fan & Light off, Bedside lamp, 6A + USB-A/C each side", "Bedside convenience for both sides"],
+    ["SB6", "GF M.Bedroom", "Spine Door latch-side wall", "4'-0\"", "8M", "2-Way LEDs & BLDC Fan Switch (no reg), Wardrobe/Study LEDs, AC pilot, 1× 6A", "Immediate reach on entry"],
+    ["SB7L / SB7R", "GF M.Bedroom", "Left & Right of King Bed", "2'-3\"", "2× 4M", "2-Way Fan & Light off, Bedside lamp, 2× 6A Sockets (for external GaN USB-C)", "Just above 2'-0\" bedside tables; external GaN chargers > inbuilt USB"],
+    ["SB8", "GF Studio (Bed 02)", "South Door latch-side wall", "4'-0\"", "8M", "4× Studio LEDs, 2-Way BLDC Fan Switch (no reg), Stair 2-Way, AC pilot, 1× 6A", "Immediate reach on entry"],
+    ["SB9L / SB9R", "GF Studio (Bed 02)", "Left & Right of Double Bed", "2'-3\"", "2× 4M", "2-Way Fan & Light off, Bedside lamp, 2× 6A Sockets (for external GaN USB-C)", "Bedside convenience for both sides"],
     ["SB10", "GF Studio (Bed 02)", "PC & 3D Printer Desk back wall", "2'-9\"", "8M", "6× 6A UPS-backed + 1× 16A Spare + 2× Cat6 LAN", "Desk-height strip hides Dual Monitor, PC & 3D Printer cables"],
     ["SB11", "GF A.Toilet", "Outside A.Toilet door", "4'-0\"", "4M", "Toilet IP44 LED, 150mm Exhaust, 20A DP Geyser w/ Neon", "Outside wet zone for safety; neon shows if Geyser is ON"],
     ["SB12", "GF C.Toilet", "Outside C.Toilet door", "4'-0\"", "4M", "Toilet IP44 LED, 150mm Exhaust, 20A DP Geyser w/ Neon", "Outside wet zone for safety"],
-    ["SB13", "FF M.Bedroom", "Dresser–Bedroom arch wall", "4'-0\"", "8M", "4× FF LEDs, 2-Way BLDC Fan + Reg, AC pilot, 1× 6A", "Immediate reach entering FF Master Bedroom"],
-    ["SB14L / SB14R", "FF M.Bedroom", "Left & Right of King Bed", "2'-3\"", "2× 4M", "2-Way Fan & Light off, Bedside lamp, 6A + USB-A/C each side", "Bedside convenience on both sides"],
+    ["SB13", "FF M.Bedroom", "Dresser–Bedroom arch wall", "4'-0\"", "8M", "4× FF LEDs, 2-Way BLDC Fan Switch (no reg), AC pilot, 1× 6A", "Immediate reach entering FF Master Bedroom"],
+    ["SB14L / SB14R", "FF M.Bedroom", "Left & Right of King Bed", "2'-3\"", "2× 4M", "2-Way Fan & Light off, Bedside lamp, 2× 6A Sockets (for external GaN USB-C)", "Bedside convenience on both sides"],
     ["SB15", "FF Dresser / Toilet", "Dresser wall outside FF A.Toilet", "4'-0\"", "4M", "Dresser & Vanity LEDs, Toilet LED, Exhaust, 20A DP Geyser", "Outside wet zone; serves Dresser & Toilet together"],
     ["SB16", "FF Stair Landing", "Top of Staircase", "4'-0\"", "4M", "FF 2-Way Staircase Lights, Landing LED, Open Terrace Parapet LEDs", "2-way stair control + safe indoor switch for terrace lights"],
     ["SB17", "FF Terrace Pergola", "Under Solar Pergola West column", "3'-6\"", "IP65", "2× 6A IP65 (Mini Projector + Speakers) + 1× 16A IP65 + Cat6", "Weatherproof outdoor cinema & terrace seating enclosure"]
