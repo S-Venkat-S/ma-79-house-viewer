@@ -1720,13 +1720,13 @@ document.querySelectorAll(".fp-layer").forEach(cb => {
 renderTable();
 
 const BOQ_ROOMS = [
-  { room:"GF Living + TV + Verandah + HA/CCTV", sw1:12, sw2:0, skt6:15, skt16:1, dp20:0, led:8, fan:2, exh:0, lan:1, boxes:"1×8M, 2×6M, 3×3M, 1×2M" },
-  { room:"GF Dining + Washbasin + Pooja",      sw1:6,  sw2:0, skt6:5,  skt16:1, dp20:0, led:4, fan:1, exh:0, lan:0, boxes:"1×6M, 2×4M, 1×2M" },
-  { room:"GF Kitchen + Island + W.M Utility",  sw1:10, sw2:0, skt6:5,  skt16:7, dp20:0, led:3, fan:0, exh:1, lan:0, boxes:"1×6M, 4×4M, 3×2M" },
-  { room:"GF Master Bedroom + A.Toilet",       sw1:10, sw2:4, skt6:11, skt16:0, dp20:2, led:9, fan:1, exh:1, lan:0, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
-  { room:"GF Studio Room (Bed 02) + C.Toilet + Stair", sw1:11, sw2:6, skt6:14, skt16:1, dp20:2, led:10, fan:1, exh:1, lan:1, boxes:"2×8M, 2×6M, 2×4M, 3×2M" },
-  { room:"FF Master Bedroom + Dresser + A.Toilet",     sw1:10, sw2:4, skt6:12, skt16:0, dp20:2, led:10, fan:1, exh:1, lan:1, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
-  { room:"FF Open Terrace Cinema + Roof + Porch/Site", sw1:7,  sw2:0, skt6:3,  skt16:6, dp20:2, led:7,  fan:0, exh:0, lan:0, boxes:"5×IP65, 2×2M, 1×Starter" }
+  { room:"GF Living + TV + Verandah + HA/CCTV", sw1:16, sw2:0, skt6:15, skt16:1, dp20:0, led:8, fan:2, exh:0, lan:1, boxes:"2×8M, 3×6M, 2×4M, 2×3M, 1×2M" },
+  { room:"GF Dining + Washbasin + Pooja",      sw1:8,  sw2:0, skt6:5,  skt16:1, dp20:0, led:4, fan:1, exh:0, lan:0, boxes:"1×6M, 3×4M, 1×3M, 1×2M" },
+  { room:"GF Kitchen + Island + W.M Utility",  sw1:12, sw2:0, skt6:5,  skt16:7, dp20:0, led:3, fan:0, exh:1, lan:0, boxes:"2×6M, 4×4M, 2×3M, 3×2M" },
+  { room:"GF Master Bedroom + A.Toilet",       sw1:12, sw2:4, skt6:11, skt16:0, dp20:2, led:9, fan:1, exh:1, lan:0, boxes:"2×8M, 3×6M, 2×4M, 2×3M, 2×2M" },
+  { room:"GF Studio Room (Bed 02) + C.Toilet + Stair", sw1:14, sw2:6, skt6:14, skt16:1, dp20:2, led:10, fan:1, exh:1, lan:1, boxes:"5×8M, 2×6M, 2×4M, 1×3M, 2×2M" },
+  { room:"FF Master Bedroom + Dresser + A.Toilet",     sw1:11, sw2:4, skt6:12, skt16:0, dp20:2, led:10, fan:1, exh:1, lan:1, boxes:"3×8M, 2×6M, 2×4M, 2×3M, 2×2M" },
+  { room:"FF Open Terrace Cinema + Roof + Porch/Site", sw1:7,  sw2:0, skt6:3,  skt16:6, dp20:2, led:7,  fan:0, exh:0, lan:0, boxes:"5×IP65, 1×2M, 1×Starter" }
 ];
 
 function renderBoq() {
@@ -1748,7 +1748,7 @@ function renderBoq() {
     <td>${sum.skt6}</td>
     <td>${sum.skt16}</td><td>${sum.dp20}</td>
     <td>${sum.led}</td><td>${sum.fan} / ${sum.exh}</td><td>${sum.lan}</td>
-    <td>~35 Modular + 5 IP65</td>
+    <td>64 Modular (300M) + 5 IP65</td>
   </tr>`;
 
   const totalSockets = sum.skt6 + sum.skt16;
@@ -1783,7 +1783,7 @@ function renderBoq() {
     ["Lighting", "20W IP65 Exterior Flood / Security Light", "5000K Cool White (Main Gate + Back Yard/Borewell)", 2, 2, "Nos"],
     ["Fans", "BLDC Ceiling Fan (1200mm, 28–30W)", "2× Living, 1× Dining, 3× Bedrooms", sum.fan, sum.fan, "Nos"],
     ["Fans", "Exhaust Fan (150mm Toilets / 200mm Kitchen)", "3× 20W Toilets + 1× 30W Kitchen", sum.exh, sum.exh, "Nos"],
-    ["Enclosures", "Concealed GI Metal Boxes + Modular Plates", "4× 8M, 7× 6M, 10× 4M, 3× 3M, 11× 2M", 35, 38, "Sets"],
+    ["Enclosures", "Concealed GI Metal Boxes + Modular Plates", "12× 8M, 15× 6M, 15× 4M, 10× 3M, 12× 2M (300M total capacity)", 64, 64, "Sets"],
     ["DB & Protection", "16-Way SPN/TPN DB + 4P 63A 30mA RCBO + 3× SS1–3 + 14 MCBs + Q1–Q4 + SPD1–2", "As per Sheet 1A & 1B SLD", 1, 1, "Lot"]
   ];
 
@@ -1882,10 +1882,10 @@ function renderBoq() {
     `MZSO6162M3P_AN,${addSpare(sum.skt16)}`,
     `MZRJ451M_AN,${sum.lan + 1}`,
     `MZCP2M_AN,12`,
-    `MZCP3M_AN,3`,
-    `MZCP4M_AN,11`,
-    `MZCP6M_AN,7`,
-    `MZCP8MH_AN,5`,
+    `MZCP3M_AN,10`,
+    `MZCP4M_AN,15`,
+    `MZCP6M_AN,15`,
+    `MZCP8MH_AN,12`,
     `EZ9F21110,4`,
     `EZ9F71116,7`,
     `EZ9F71120,3`,
