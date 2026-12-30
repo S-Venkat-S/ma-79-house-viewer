@@ -1459,6 +1459,23 @@
           <tbody></tbody>
         </table>
       </div>
+    <details class="boq-acc">
+      <summary>4. Detailed Lighting Fixture Schedule (By Wattage, Kelvin, IP Rating &amp; Room)</summary>
+      <div style="overflow-x:auto;">
+        <table id="boqLightTable">
+          <thead>
+            <tr>
+              <th>Fixture Type</th>
+              <th>Wattage</th>
+              <th>Color (K)</th>
+              <th>IP Rating</th>
+              <th>Qty</th>
+              <th>Exact Room-by-Room Placement</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </details>
   </section>
 
@@ -1706,7 +1723,18 @@ function renderBoq() {
     ["Heavy", "20A/25A Double-Pole (DP) Switch w/ Indicator", "3× Split ACs, 3× Geysers, Bore/Pump Starters", sum.dp20, sum.dp20, "Nos"],
     ["Outdoor", "IP65 Weatherproof Enclosure + 6A/16A Socket", "Terrace Cinema Pergola, SE Terrace, Porch EV", 5, 5, "Nos"],
     ["Data/AV", "Cat6 RJ45 Keystone Jack Module (1M)", "Living TV, HA Cabinet, Studio Desk, Bedrooms, Pergola", sum.lan, sum.lan + 1, "Nos"],
-    ["Lighting", "LED Ceiling Panels / Bulkheads / Mirror Lights", "18W/12W/9W/7W (4000K + 3000K Warm Pooja)", sum.led, addSpare(sum.led), "Nos"],
+    ["Lighting", "18W Slim Recessed LED Panel (8\" Cutout)", "4000K Neutral White, IP20", 6, 7, "Nos"],
+    ["Lighting", "15W Slim LED Panel (Recessed / Surface)", "4000K Neutral White (1× Dining + 2× Porch Surface)", 3, 3, "Nos"],
+    ["Lighting", "12W Slim Recessed LED Panel (6\" Cutout)", "4000K Neutral White, IP20 (Bedrooms, Dresser, Verandah, Landing)", 15, 16, "Nos"],
+    ["Lighting", "12W Dining Pendant / Hanging Light", "3000K/4000K Decorative over Dining Table", 1, 1, "No"],
+    ["Lighting", "12W IP44 Moisture-Proof Ceiling LED", "4000K Neutral White (3× Toilets)", 3, 3, "Nos"],
+    ["Lighting", "12W IP65 Weatherproof Terrace Bulkhead", "4000K Outdoor Parapet (2× West Terrace + 1× SE Terrace)", 3, 3, "Nos"],
+    ["Lighting", "9W Wall / Stair Bulkhead / Desk Task Light", "4000K (2× Staircase, 1× MD1, 1× GF MBed Desk, 1× Studio Desk)", 5, 5, "Nos"],
+    ["Lighting", "9W Warm White LED Panel (Pooja)", "3000K Warm White (GF Pooja Niche)", 1, 1, "No"],
+    ["Lighting", "10W Under-Cabinet LED Strip + Driver", "4000K Kitchen Counter Task Strip", 1, 1, "Set"],
+    ["Lighting", "7W–10W Mirror / Vanity Wall Light (IP44)", "4000K/3000K (GF A.Toilet, Dining Basin, FF Dresser)", 3, 3, "Nos"],
+    ["Lighting", "5W–6W Bedside Reading Sconce & Cove Light", "3000K Warm White (6× Bedside + 2× Living Cove)", 8, 9, "Nos"],
+    ["Lighting", "20W IP65 Exterior Flood / Security Light", "5000K Cool White (Main Gate + Back Yard/Borewell)", 2, 2, "Nos"],
     ["Fans", "BLDC Ceiling Fan (1200mm, 28–30W)", "2× Living, 1× Dining, 3× Bedrooms", sum.fan, sum.fan, "Nos"],
     ["Fans", "Exhaust Fan (150mm Toilets / 200mm Kitchen)", "3× 20W Toilets + 1× 30W Kitchen", sum.exh, sum.exh, "Nos"],
     ["Enclosures", "Concealed GI Metal Boxes + Modular Plates", "4× 8M, 7× 6M, 10× 4M, 3× 3M, 11× 2M", 35, 38, "Sets"],
@@ -1772,6 +1800,31 @@ function renderBoq() {
   document.getElementById("btnCollapseBoq").onclick = () => {
     document.querySelectorAll("#tab-boq details.boq-acc").forEach(d => d.open = false);
   };
+
+  const LIGHT_BREAKDOWN = [
+    ["Slim Recessed LED Panel", "18W", "4000K", "IP20", 6, "4× GF Living (symmetrical 4-corner grid) + 2× GF Kitchen (sink & prep)"],
+    ["Slim LED Panel (Recessed/Surface)", "15W", "4000K", "IP20/44", 3, "1× GF Dining + 2× Car/Bike Porch Ceiling (Surface)"],
+    ["Slim Recessed LED Panel", "12W", "4000K", "IP20", 15, "4× GF M.Bedroom + 4× GF Studio + 4× FF M.Bedroom + 1× FF Dresser + 1× FF Landing + 1× GF Verandah"],
+    ["Dining Pendant Light", "12W", "3000K", "IP20", 1, "1× GF Dining Table center"],
+    ["Moisture-Proof Toilet LED", "12W", "4000K", "IP44", 3, "1× GF A.Toilet + 1× GF C.Toilet + 1× FF A.Toilet"],
+    ["Outdoor Parapet Bulkhead", "12W", "4000K", "IP65", 3, "2× FF West Open Terrace + 1× FF SE Open Terrace"],
+    ["Wall / Stair / Desk Task Light", "9W", "4000K", "IP20/44", 5, "2× Staircase Bulkheads + 1× MD1 Exterior + 1× GF M.Bed Desk + 1× GF Studio Desk"],
+    ["Warm Pooja LED Panel", "9W", "3000K", "IP20", 1, "1× GF Pooja Room"],
+    ["Under-Cabinet LED Strip + Driver", "10W", "4000K", "IP44", 1, "1× GF Kitchen under overhead cabinets"],
+    ["Mirror / Vanity Wall Light", "7W–10W", "3000/4000K", "IP44", 3, "1× GF A.Toilet (7W) + 1× Dining Washbasin (7W) + 1× FF Dresser Vanity (10W)"],
+    ["Bedside Sconce / TV Cove", "5W–6W", "3000K", "IP20", 8, "2× GF Living Cove (6W) + 2× GF M.Bed Bedside (5W) + 2× GF Studio Bedside (5W) + 2× FF M.Bed Bedside (5W)"],
+    ["Exterior Security Floodlight", "20W", "5000K", "IP65", 2, "1× Main Gate Entrance + 1× Back Yard / NW Borewell Shed"]
+  ];
+  document.querySelector("#boqLightTable tbody").innerHTML = LIGHT_BREAKDOWN.map(l => `
+    <tr>
+      <td><strong>${l[0]}</strong></td>
+      <td><strong>${l[1]}</strong></td>
+      <td>${l[2]}</td>
+      <td>${l[3]}</td>
+      <td><strong>${l[4]}</strong></td>
+      <td>${l[5]}</td>
+    </tr>
+  `).join("") + `<tr style="background:#f1f5f9;font-weight:800;"><td colspan="4">TOTAL LIGHTING FIXTURES</td><td>51</td><td>Exact match to Room Matrix &amp; Floor Plan</td></tr>`;
 }
 renderBoq();
 </script>
