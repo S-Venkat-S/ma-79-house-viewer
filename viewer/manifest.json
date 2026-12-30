@@ -1,6 +1,6 @@
 {
   "model": "MA_79_house.glb",
-  "version": 1798660003,
+  "version": 1798660288,
   "title": "MA # 79 \u2014 3D House Model",
   "collections": [
     {
@@ -163,7 +163,7 @@
       "name": "14_Elevation_Ideas",
       "path": "Scene Collection/14_Elevation_Ideas",
       "hidden": false,
-      "object_count": 17,
+      "object_count": 28,
       "children": [
         {
           "name": "Solar_Opt1_FF_Roof",
@@ -176,7 +176,7 @@
           "name": "Solar_Opt2_Terrace_Pergola",
           "path": "Scene Collection/14_Elevation_Ideas/Solar_Opt2_Terrace_Pergola",
           "hidden": false,
-          "object_count": 45,
+          "object_count": 46,
           "children": []
         }
       ]
