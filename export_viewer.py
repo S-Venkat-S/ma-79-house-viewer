@@ -134,7 +134,6 @@ def export_web_viewer():
 
     size_mb = os.path.getsize(glb_path) / (1024 * 1024)
     print(f"[export_viewer] Exported {glb_path} ({size_mb:.2f} MB) with {len(cameras)} cameras.")
-    export_floorplan_json(out_dir, manifest["version"])
 
 
 def _convex_hull_2d(pts):

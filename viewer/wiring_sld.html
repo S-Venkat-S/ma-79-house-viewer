@@ -281,7 +281,6 @@
   </div>
   <div class="meta-pills">
     <a class="pill" href="index.html" style="text-decoration:none;background:#0f766e;border-color:#14b8a6;color:#fff;font-weight:700;">🧊 3D View</a>
-    <a class="pill" href="floorplan.html" style="text-decoration:none;background:#1d4ed8;border-color:#3b82f6;color:#fff;font-weight:700;">📐 2D Plan</a>
     <span class="pill">Supply: <strong>415/230V 3P+N</strong></span>
     <span class="pill">Inverter: <strong>Deye 3.6K/5K 1-Ph</strong></span>
     <span class="pill">RCBO: <strong>1× 4P 63A 30mA</strong></span>
@@ -295,6 +294,7 @@
     <button class="tab-btn" data-tab="floorplan">2. GF &amp; FF Floor Plan Points (LED / BLDC / Exhaust)</button>
     <button class="tab-btn" data-tab="schedule">3. 16-Way MCB &amp; Room Schedule</button>
     <button class="tab-btn" data-tab="specs">4. Cable, 4P RCBO &amp; Earthing Notes</button>
+    <button class="tab-btn" data-tab="boq">5. Electrical Fixtures BOQ</button>
   </div>
   <div class="controls" id="sldControls">
     <div class="ctrl-group">
@@ -1198,13 +1198,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>GF Living (17'4.5"×16') + Verandah</strong></td><td><span class="tag tag-r">W01 | 10A B</span></td><td>4× 18W Slim LED Panels (symmetrical grid) + 2× 6W Cove/Wall + 1× 12W Verandah + 1× 9W MD1</td><td>2× 30W BLDC Ceiling Fans (1200mm, min 24" from LEDs)</td><td>Main SB @ 4'-0" near MD1; 2× 6A Sofa-side @ 1'-6"; Bell push @ MD1</td></tr>
-            <tr><td><strong>GF Dining, TV Unit &amp; Pooja</strong></td><td><span class="tag tag-r">W01 | 10A B</span></td><td>1× 15W LED Panel + 1× 12W Dining Pendant + 1× 9W Warm (3000K) Pooja LED</td><td>1× 28W BLDC Ceiling Fan over Dining</td><td>TV Unit: 4× 6A (TV, STB, Soundbar, Wi-Fi ONT) @ 3'-6"; Pooja 1× 6A @ 2'-6"</td></tr>
-            <tr><td><strong>GF M.Bedroom (11'×16') + A.Toilet</strong></td><td><span class="tag tag-r">W02 | 10A B</span><br><span class="tag tag-y">W09, W11</span></td><td>4× 12W LED Panels (room corners outside fan sweep) + 2× 5W Bedside + 1× 9W Desk + 1× 12W IP44 Toilet + 7W Mirror</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, rear wall)</td><td>Bedside 2-way + 6A+USB @ 2'-3"; Work Table 3× 6A @ 2'-6"; AC 20A @ 7'-0"; Geyser 20A DP @ 6'-6"</td></tr>
-            <tr><td><strong>GF Bed 02 (11'×11') + C.Toilet + Stair</strong></td><td><span class="tag tag-r">W03 | 10A B</span><br><span class="tag tag-y">W10, W12</span></td><td>4× 12W LED Panels (corners) + 1× 5W Bedside + 1× 12W IP44 Toilet + 2× 9W Stair Bulkheads</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, right wall)</td><td>Bedside 2-way + 6A @ 2'-3"; AC 20A @ 7'-0"; Geyser 20A DP @ 6'-6"; Stair 2-way switches</td></tr>
-            <tr><td><strong>GF Kitchen (10'×11') + W.M Utility</strong></td><td><span class="tag tag-r">W04 | 16A C</span><br><span class="tag tag-y">W07, W08</span></td><td>2× 18W 4000K LED Panels (over sink &amp; prep) + 1× 10W Under-cabinet LED strip</td><td>1× 30W Exhaust (200mm, rear wall) + Chimney 6A/16A @ 6'-6"</td><td>Fridge 6A/16A @ 1'-6"; RO 6A @ 5'-0"; 2× 16A Countertop @ 3'-9"; W.M 16A IP44 @ 3'-6"</td></tr>
-            <tr><td><strong>FF M.Bedroom (11'×16') + Dresser + Toilet</strong></td><td><span class="tag tag-r">W05 | 10A B</span><br><span class="tag tag-b">W13, W14</span></td><td>4× 12W LED Panels (corners) + 2× 5W Bedside + 1× 12W Dresser + 10W Vanity + 1× 12W IP44 Toilet + 12W Landing</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, left wall)</td><td>Bedside 2-way + 6A+USB @ 2'-3"; Work Table 3× 6A @ 2'-6"; AC 20A @ 7'-0"; Geyser 20A DP @ 6'-6"</td></tr>
-            <tr><td><strong>Porch, Gate, Back Yard &amp; Open Terraces</strong></td><td><span class="tag tag-b">W15 | 16A C</span></td><td>2× 15W Porch Surface LED + 2× 20W Gate/Yard Flood + 3× 12W IP65 Terrace Parapet LEDs</td><td>—</td><td>Porch 16A IP65 EV/Washer @ 3'-6"; 1 HP Pump Starter; 2× Terrace IP65 16A @ 3'-0"</td></tr>
+            <tr><td><strong>GF Living (17'4.5"×16') + Verandah + HA/CCTV</strong></td><td><span class="tag tag-r">W01 | 10A B</span></td><td>4× 18W Slim LED Panels + 2× 6W Cove/Wall + 1× 12W Verandah + 1× 9W MD1</td><td>2× 30W BLDC Ceiling Fans (1200mm, min 24" from LEDs)</td><td>Main 8M SB @ 4'-0" near MD1; HA Display+Mic (2M @ 5'-6" above MD1); HA/CCTV/Router Cabinet (4× 6A UPS + PoE NVR @ 6'-6"); TV Unit (6× 6A + 2× Cat6 @ 3'-6"); L-Sofa L&amp;R ends (2× Twin 6A+USB @ 1'-6"); Living Spare 6A/16A @ 1'-6"; Bell push @ MD1</td></tr>
+            <tr><td><strong>GF Dining, Washbasin &amp; Pooja</strong></td><td><span class="tag tag-r">W01 | 10A B</span></td><td>1× 15W LED Panel + 1× 12W Dining Pendant + 1× 7W Washbasin Mirror + 1× 9W Warm Pooja LED</td><td>1× 28W BLDC Ceiling Fan over Dining</td><td>Dining 6M SB @ 4'-0"; Dining Table Wall (2× 6A + 1× 16A Hot-box/Mixer @ 3'-0"); Dining Washbasin (1× 6A @ 4'-6"); Pooja (2× 6A Diya/Lamp + Exhaust @ 2'-6")</td></tr>
+            <tr><td><strong>GF M.Bedroom (11'×16') + A.Toilet</strong></td><td><span class="tag tag-r">W02 | 10A B</span><br><span class="tag tag-y">W09, W11</span></td><td>4× 12W LED Panels (corners) + 2× 5W Bedside + 1× 9W Wardrobe/Desk + 1× 12W IP44 Toilet + 7W Mirror</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, rear wall)</td><td>Entry 8M SB @ 4'-0"; Bedside L&amp;R (2× 2-Way + 2× 6A + USB-A/C @ 2'-3"); Wardrobe/Dresser (2× 6A @ 3'-6"); Study/TV Wall (3× 6A + Cat6 @ 2'-6"); AC 20A DP @ 7'-0"; A.Toilet: Geyser 20A DP @ 6'-6", Shaver/Dryer 6A IP44 @ 4'-6"</td></tr>
+            <tr><td><strong>GF Studio Room (Bed 02, 11'×11') + C.Toilet + Stair</strong></td><td><span class="tag tag-r">W03 | 10A B</span><br><span class="tag tag-y">W10, W12</span></td><td>4× 12W LED Panels (corners) + 2× 5W Bedside + 1× 9W Desk Task + 1× 12W IP44 Toilet + 2× 9W Stair Bulkheads</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, right wall)</td><td>Entry 8M SB @ 4'-0"; Double Bed L&amp;R (2× 2-Way + 2× 6A + USB @ 2'-3"); PC &amp; 3D Printer Desk (6× 6A UPS + 1× 16A Spare + 2× Cat6 LAN @ 2'-9"); Wardrobe 6A @ 2'-3"; AC 20A DP @ 7'-0"; C.Toilet: Geyser 20A DP @ 6'-6", 6A IP44 @ 4'-6"; Stair 2-Way</td></tr>
+            <tr><td><strong>GF Kitchen (10'×11') + Island + W.M Utility</strong></td><td><span class="tag tag-r">W04 | 16A C</span><br><span class="tag tag-y">W07, W08</span></td><td>2× 18W 4000K LED Panels (sink &amp; prep) + 1× 10W Under-cabinet LED strip</td><td>1× 30W Exhaust (200mm, rear wall) + Chimney 6A/16A @ 6'-6"</td><td>Kitchen 6M SB @ 4'-0"; Fridge 16A @ 1'-6"; Hob Ignition 6A @ 2'-0"; RO 6A @ 5'-0"; Dishwasher 16A @ 1'-6"; Mixi &amp; Wet Grinder (2× 16A @ 3'-9"); Microwave/OTG 16A @ 3'-9"; Kitchen Island (2× 6A + 1× 16A @ 2'-9"); W.M Utility (16A IP44 + 6A Spare @ 3'-6")</td></tr>
+            <tr><td><strong>FF M.Bedroom (11'×16') + Dresser + Toilet</strong></td><td><span class="tag tag-r">W05 | 10A B</span><br><span class="tag tag-b">W13, W14</span></td><td>4× 12W LED Panels (corners) + 2× 5W Bedside + 1× 12W Dresser + 10W Vanity + 1× 12W IP44 Toilet + 12W Landing</td><td>1× 30W BLDC Fan (over bed) + 1× 20W Exhaust (150mm, left wall)</td><td>Entry 8M SB @ 4'-0"; Bedside L&amp;R (2× 2-Way + 2× 6A + USB-A/C @ 2'-3"); Dresser/Wardrobe (2× 6A @ 4'-0"); Work Table (4× 6A + Cat6 @ 2'-6"); AC 20A DP @ 7'-0"; FF Toilet: Geyser 20A DP @ 6'-6", 6A IP44 @ 4'-6"</td></tr>
+            <tr><td><strong>Porch, Gate, Pump Shed, Roof &amp; Terrace Cinema Pergola</strong></td><td><span class="tag tag-b">W15 | 16A C</span></td><td>2× 15W Porch Surface LED + 2× 20W Gate/Yard Flood + 3× 12W IP65 Terrace Parapet LEDs</td><td>—</td><td>Terrace Cinema Pergola (2× 6A IP65 Projector/Speakers + 1× 16A IP65 + Cat6); Front SE Terrace (1× 16A IP65 @ 3'-0"); Roof OHT Auto-Level 16A; Porch 16A/32A IP65 EV Charger @ 3'-6"; NW Shed (20A Bore Compressor + 16A Sump Pump); Gate Intercom/6A</td></tr>
           </tbody>
         </table>
       </div>
@@ -1317,6 +1317,64 @@
           <li><strong>Inverter Backup Limit:</strong> Bank 1 (<code>W01–W05</code>) connected load is 2.35 kW (~1.88 kW demand), safely within the 3.6 kW / 5 kW off-grid limit and 35 A grid limit on R.</li>
           <li><strong>TNPDCL Net Metering:</strong> Do not enable grid export until TNPDCL bidirectional meter <code>M1</code> approval is completed.</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: ELECTRICAL FIXTURES BOQ -->
+  <section class="view-panel" id="tab-boq">
+    <div class="summary-grid" id="boqSummary"></div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <h3>Room-by-Room Electrical Fixture &amp; Socket Matrix (Generous 3D-Matched Layout)</h3>
+        <div class="filter-row">
+          <button class="ctrl-btn active" id="btnExportBoqCsv">⬇ Export BOQ CSV</button>
+          <button class="ctrl-btn" onclick="window.print()">🖨 Print BOQ</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="boqRoomTable">
+          <thead>
+            <tr>
+              <th>Room / Zone</th>
+              <th>6A Sw</th>
+              <th>2-Way Sw</th>
+              <th>Reg</th>
+              <th>6A Skt</th>
+              <th>USB</th>
+              <th>16A Skt</th>
+              <th>20A DP</th>
+              <th>LEDs</th>
+              <th>BLDC / Exh</th>
+              <th>Cat6 LAN</th>
+              <th>Modular Boxes</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <h3>Consolidated Electrical Fixtures &amp; Distribution BOQ (incl. ~5% Spare Modules)</h3>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="boqTotalTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Category</th>
+              <th>Fixture / Item Description</th>
+              <th>Specification</th>
+              <th>Net Qty</th>
+              <th>Order Qty (incl. Spare)</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -1512,6 +1570,89 @@ document.querySelectorAll(".fp-layer").forEach(cb => {
 });
 
 renderTable();
+
+const BOQ_ROOMS = [
+  { room:"GF Living + TV + Verandah + HA/CCTV", sw1:12, sw2:0, reg:2, skt6:13, usb:2, skt16:1, dp20:0, led:8, fan:2, exh:0, lan:3, boxes:"1×8M, 2×6M, 3×3M, 1×2M" },
+  { room:"GF Dining + Washbasin + Pooja",      sw1:6,  sw2:0, reg:1, skt6:5,  usb:0, skt16:1, dp20:0, led:4, fan:1, exh:0, lan:0, boxes:"1×6M, 2×4M, 1×2M" },
+  { room:"GF Kitchen + Island + W.M Utility",  sw1:10, sw2:0, reg:0, skt6:5,  usb:0, skt16:7, dp20:0, led:3, fan:0, exh:1, lan:0, boxes:"1×6M, 4×4M, 3×2M" },
+  { room:"GF Master Bedroom + A.Toilet",       sw1:10, sw2:4, reg:1, skt6:9,  usb:2, skt16:0, dp20:2, led:9, fan:1, exh:1, lan:1, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
+  { room:"GF Studio Room (Bed 02) + C.Toilet + Stair", sw1:11, sw2:6, reg:1, skt6:12, usb:2, skt16:1, dp20:2, led:10, fan:1, exh:1, lan:2, boxes:"2×8M, 2×6M, 2×4M, 3×2M" },
+  { room:"FF Master Bedroom + Dresser + A.Toilet",     sw1:10, sw2:4, reg:1, skt6:10, usb:2, skt16:0, dp20:2, led:10, fan:1, exh:1, lan:1, boxes:"1×8M, 2×6M, 2×4M, 2×2M" },
+  { room:"FF Open Terrace Cinema + Roof + Porch/Site", sw1:7,  sw2:0, reg:0, skt6:3,  usb:0, skt16:6, dp20:2, led:7,  fan:0, exh:0, lan:1, boxes:"5×IP65, 2×2M, 1×Starter" }
+];
+
+function renderBoq() {
+  const sum = { sw1:0, sw2:0, reg:0, skt6:0, usb:0, skt16:0, dp20:0, led:0, fan:0, exh:0, lan:0 };
+  const roomTbody = document.querySelector("#boqRoomTable tbody");
+  roomTbody.innerHTML = BOQ_ROOMS.map(r => {
+    for (const k of Object.keys(sum)) sum[k] += r[k];
+    return `<tr>
+      <td><strong>${r.room}</strong></td>
+      <td>${r.sw1}</td><td>${r.sw2}</td><td>${r.reg}</td>
+      <td><strong>${r.skt6}</strong></td><td>${r.usb}</td>
+      <td><strong>${r.skt16}</strong></td><td>${r.dp20}</td>
+      <td>${r.led}</td><td>${r.fan} / ${r.exh}</td><td>${r.lan}</td>
+      <td>${r.boxes}</td>
+    </tr>`;
+  }).join("") + `<tr style="background:#f1f5f9;font-weight:800;">
+    <td>TOTAL (G+1 + Site)</td>
+    <td>${sum.sw1}</td><td>${sum.sw2}</td><td>${sum.reg}</td>
+    <td>${sum.skt6}</td><td>${sum.usb}</td>
+    <td>${sum.skt16}</td><td>${sum.dp20}</td>
+    <td>${sum.led}</td><td>${sum.fan} / ${sum.exh}</td><td>${sum.lan}</td>
+    <td>~42 Modular + 5 IP65</td>
+  </tr>`;
+
+  const totalSockets = sum.skt6 + sum.skt16 + sum.usb;
+  document.getElementById("boqSummary").innerHTML = `
+    <div class="stat-card"><div class="lbl">Total Plug Sockets (6A+16A+USB)</div><div class="val" style="color:var(--accent)">${totalSockets}</div><div class="dtl">${sum.skt6}× 6A + ${sum.skt16}× 16A + ${sum.usb}× USB</div></div>
+    <div class="stat-card"><div class="lbl">Switches &amp; Regulators</div><div class="val" style="color:var(--b)">${sum.sw1 + sum.sw2 + sum.dp20 + sum.reg}</div><div class="dtl">${sum.sw1}× 1-Way + ${sum.sw2}× 2-Way + ${sum.dp20}× 20A DP + ${sum.reg}× Reg</div></div>
+    <div class="stat-card"><div class="lbl">Lights, BLDC &amp; Exhausts</div><div class="val" style="color:var(--y)">${sum.led + sum.fan + sum.exh}</div><div class="dtl">${sum.led}× LED + ${sum.fan}× BLDC Fans + ${sum.exh}× Exhaust</div></div>
+    <div class="stat-card"><div class="lbl">Data / Cat6 LAN Drops</div><div class="val" style="color:var(--sig)">${sum.lan}</div><div class="dtl">TV, HA/Router, Studio PC/3D, Bedrooms, Terrace</div></div>
+  `;
+
+  const addSpare = (n, pct = 0.05) => Math.ceil(n * (1 + pct));
+  const items = [
+    ["Switches", "6A/10A 1-Way Modular Switch", "Polycarbonate, 240V AC", sum.sw1, addSpare(sum.sw1), "Nos"],
+    ["Switches", "6A/10A 2-Way Modular Switch", "Bedside & Staircase 2-way control", sum.sw2, addSpare(sum.sw2), "Nos"],
+    ["Switches", "Step Fan Regulator (2M)", "Hum-free 5-step electronic", sum.reg, sum.reg, "Nos"],
+    ["Switches", "Bell Push Switch w/ Indicator", "Main Door MD1 / Porch", 1, 1, "Nos"],
+    ["Sockets", "6A 3-Pin Modular Socket (Shuttered)", "TV, Bedside, Studio PC, HA/CCTV, Dining", sum.skt6, addSpare(sum.skt6), "Nos"],
+    ["Sockets", "Dual USB-A + USB-C Charging Module (1M/2M)", "20W+ PD beside Beds & L-Sofa", sum.usb, sum.usb, "Nos"],
+    ["Sockets", "16A 3-Pin Power Socket w/ 16A Switch", "Fridge, Dishwasher, Mixi, Grinder, WM, Island, Terrace", sum.skt16, addSpare(sum.skt16), "Nos"],
+    ["Heavy", "20A/25A Double-Pole (DP) Switch w/ Indicator", "3× Split ACs, 3× Geysers, Bore/Pump Starters", sum.dp20, sum.dp20, "Nos"],
+    ["Outdoor", "IP65 Weatherproof Enclosure + 6A/16A Socket", "Terrace Cinema Pergola, SE Terrace, Porch EV", 5, 5, "Nos"],
+    ["Data/AV", "Cat6 RJ45 Keystone Jack Module (1M)", "Living TV, HA Cabinet, Studio Desk, Bedrooms, Pergola", sum.lan, sum.lan + 1, "Nos"],
+    ["Lighting", "LED Ceiling Panels / Bulkheads / Mirror Lights", "18W/12W/9W/7W (4000K + 3000K Warm Pooja)", sum.led, addSpare(sum.led), "Nos"],
+    ["Fans", "BLDC Ceiling Fan (1200mm, 28–30W)", "2× Living, 1× Dining, 3× Bedrooms", sum.fan, sum.fan, "Nos"],
+    ["Fans", "Exhaust Fan (150mm Toilets / 200mm Kitchen)", "3× 20W Toilets + 1× 30W Kitchen", sum.exh, sum.exh, "Nos"],
+    ["Enclosures", "Concealed GI Metal Boxes + Modular Plates", "4× 8M, 7× 6M, 10× 4M, 3× 3M, 11× 2M", 35, 38, "Sets"],
+    ["DB & Protection", "16-Way SPN/TPN DB + 4P 63A 30mA RCBO + 3× SS1–3 + 14 MCBs + Q1–Q4 + SPD1–2", "As per Sheet 1A & 1B SLD", 1, 1, "Lot"]
+  ];
+
+  document.querySelector("#boqTotalTable tbody").innerHTML = items.map((it, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${it[0]}</strong></td>
+      <td>${it[1]}</td>
+      <td>${it[2]}</td>
+      <td>${it[3]}</td>
+      <td><strong>${it[4]}</strong></td>
+      <td>${it[5]}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("btnExportBoqCsv").onclick = () => {
+    const csvRows = [["#", "Category", "Item", "Specification", "Net Qty", "Order Qty", "Unit"]];
+    items.forEach((it, i) => csvRows.push([i + 1, ...it]));
+    const csv = csvRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "MA79_Electrical_Fixtures_BOQ.csv";
+    a.click();
+  };
+}
+renderBoq();
 </script>
 </body>
 </html>
